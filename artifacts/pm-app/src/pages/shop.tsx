@@ -714,6 +714,11 @@ function SuggestionsSection() {
     "Add customer reviews and ratings to product cards",
     "Include coupon codes and limited-time offers",
     "Create saved wishlist and compare features",
+    "Add order tracking so buyers can follow purchases",
+    "Show related products and upsells on checkout",
+    "Offer guest checkout for faster conversions",
+    "Add low-stock badges and back-in-stock alerts",
+    "Improve mobile layout with sticky buy buttons",
   ]);
   const [draft, setDraft] = useState("");
 
