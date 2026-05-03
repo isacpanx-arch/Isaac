@@ -52,6 +52,8 @@ export default function Shop() {
         <FeaturedProductSection />
         <CartReviewSection />
         <SubscribeSection />
+        <SuggestionsSection />
+        <FeedbackSection />
         <SponsoredAdsSection />
         <AboutSection />
         <ContactSection />
@@ -698,6 +700,92 @@ function AboutSection() {
             <p className="font-medium">Login</p>
             <p className="text-sm text-muted-foreground">Use the user switcher in the top-right to change accounts.</p>
           </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function SuggestionsSection() {
+  const { currentUser } = useCurrentUser();
+  const [suggestions, setSuggestions] = useState([
+    "Bundle deals for trending products",
+    "Free delivery on first order",
+    "Weekly flash sales",
+  ]);
+  const [draft, setDraft] = useState("");
+
+  return (
+    <section id="suggestions">
+      <Card>
+        <CardHeader>
+          <CardTitle>More Suggestions</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <ul className="list-disc pl-5 space-y-2 text-sm text-muted-foreground">
+            {suggestions.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          {currentUser?.isAdmin && (
+            <div className="space-y-2 rounded-xl border p-4 bg-muted/20">
+              <p className="font-medium text-foreground">Add suggestion</p>
+              <div className="flex gap-2">
+                <Input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Type a new suggestion" />
+                <Button
+                  onClick={() => {
+                    if (!draft.trim()) return;
+                    setSuggestions([...suggestions, draft.trim()]);
+                    setDraft("");
+                  }}
+                >
+                  Add
+                </Button>
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function FeedbackSection() {
+  const { currentUser } = useCurrentUser();
+  const [feedback, setFeedback] = useState<{ name: string; message: string }[]>([
+    { name: "Customer", message: "Great selection and easy checkout." },
+  ]);
+  const [name, setName] = useState("");
+  const [message, setMessage] = useState("");
+
+  return (
+    <section id="feedback">
+      <Card>
+        <CardHeader>
+          <CardTitle>Feedback</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-3">
+            {feedback.map((item, index) => (
+              <div key={`${item.name}-${index}`} className="rounded-xl border p-3">
+                <p className="text-sm font-medium">{item.name}</p>
+                <p className="text-sm text-muted-foreground">{item.message}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-2">
+            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+            <Textarea value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Your feedback" />
+            <Button
+              onClick={() => {
+                if (!name.trim() || !message.trim()) return;
+                setFeedback([...feedback, { name: name.trim(), message: message.trim() }]);
+                setName("");
+                setMessage("");
+              }}
+            >
+              Send Feedback
+            </Button>
+          </div>
+          {currentUser?.isAdmin && <p className="text-xs text-muted-foreground">Admin can review customer feedback here.</p>}
         </CardContent>
       </Card>
     </section>
