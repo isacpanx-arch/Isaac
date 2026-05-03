@@ -202,6 +202,8 @@ function CartReviewSection() {
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
+  const firstItem = cart[0];
+
   return (
     <section id="cart-review">
       <Card>
@@ -235,8 +237,8 @@ function CartReviewSection() {
             }}>
               Clear Cart
             </Button>
-            <Button id="proceed-to-checkout" asChild>
-              <Link href="/shop/checkout/1">Proceed to Checkout</Link>
+            <Button id="proceed-to-checkout" asChild disabled={!firstItem}>
+              <Link href={`/shop/checkout/${firstItem?.id ?? 1}`}>Proceed to Checkout</Link>
             </Button>
           </div>
         </CardContent>
@@ -647,6 +649,14 @@ function ContactSection() {
           <p>Open Monday to Saturday</p>
           <p>Secure checkout and fast order processing</p>
           <p>Customer support for product and payment inquiries</p>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/auth">Login / Sign Up</Link>
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link href="/shop/checkout/1">Pay Now</Link>
+            </Button>
+          </div>
           <div className="rounded-xl border p-4 bg-muted/20">
             <p className="font-medium text-foreground">Need help?</p>
             <p className="mt-1">Reach out anytime and we’ll get back to you quickly.</p>
