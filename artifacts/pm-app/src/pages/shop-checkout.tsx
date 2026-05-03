@@ -319,7 +319,7 @@ export default function ShopCheckout() {
               {method === "paypal" && (
                 <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-lg border border-blue-200 dark:border-blue-800">
                   <p className="text-sm text-blue-700 dark:text-blue-400">
-                    You will be redirected to PayPal to complete your payment of <strong>${total.toFixed(2)}</strong>. Click "Pay Now" to proceed.
+                    PayPal checkout is ready. Tap the button below to pay <strong>${total.toFixed(2)}</strong> now.
                   </p>
                 </div>
               )}
@@ -342,7 +342,7 @@ export default function ShopCheckout() {
                   <ChevronLeft className="w-4 h-4 mr-1" /> Back
                 </Button>
                 <Button className="flex-1" disabled={!method || createOrder.isPending} onClick={handlePlaceOrder}>
-                  {createOrder.isPending ? "Processing..." : `Pay $${total.toFixed(2)}`}
+                  {createOrder.isPending ? "Processing..." : "Pay Now"}
                 </Button>
               </div>
             </CardContent>
