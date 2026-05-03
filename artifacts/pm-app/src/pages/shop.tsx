@@ -48,6 +48,11 @@ export default function Shop() {
         <StorefrontHero />
         <BannerAd />
         <StorefrontNav tab={tab} setTab={setTab} />
+        <div className="flex justify-end">
+          <Button asChild variant="outline">
+            <a href="/api/download/site" download>Download Website Files</a>
+          </Button>
+        </div>
         {tab === "products" ? <ProductsTab /> : <EarningsTab />}
         <FeaturedProductSection />
         <CartReviewSection />
