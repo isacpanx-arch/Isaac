@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Layout } from "@/components/layout";
 import {
   useListProducts, useCreateProduct, useUpdateProduct, useDeleteProduct,
@@ -21,7 +21,8 @@ import { Link } from "wouter";
 import { format } from "date-fns";
 import {
   ShoppingBag, Package, TrendingUp, Wallet, Plus, Edit2, Trash2,
-  ArrowDownToLine, DollarSign, ShoppingCart, Tag, Star, WifiOff,
+  ArrowDownToLine, ShoppingCart, Tag, Star, WifiOff, ChevronRight,
+  Phone, Mail, CreditCard, MessageCircle, Facebook, Instagram,
 } from "lucide-react";
 
 type Tab = "products" | "earnings";
@@ -30,33 +31,99 @@ export default function Shop() {
   const [tab, setTab] = useState<Tab>("products");
   return (
     <Layout>
-      <div className="flex flex-col gap-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Online Store</h1>
-            <p className="text-muted-foreground mt-1">Manage your products and track your sales.</p>
+      <div className="flex flex-col gap-8">
+        <StorefrontHero />
+        <StorefrontNav tab={tab} setTab={setTab} />
+        {tab === "products" ? <ProductsTab /> : <EarningsTab />}
+        <AboutSection />
+        <ContactSection />
+      </div>
+    </Layout>
+  );
+}
+
+function StorefrontHero() {
+  const { data: products } = useListProducts({}, { query: { queryKey: getListProductsQueryKey() } });
+  const featured = products?.filter((p) => p.isActive).slice(0, 3) ?? [];
+
+  return (
+    <section id="home" className="rounded-3xl border bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white overflow-hidden">
+      <div className="grid lg:grid-cols-[1.3fr_1fr] gap-8 p-8 md:p-12 items-center">
+        <div className="space-y-6">
+          <Badge className="bg-white/10 text-white hover:bg-white/15">Is@c.Wallz Online</Badge>
+          <div className="space-y-3">
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">Welcome to Is@c.Wallz Online</h1>
+            <p className="text-white/75 text-lg max-w-xl">Your one-stop shop for amazing deals and exclusive products.</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <a href="#shop">Start Shopping <ChevronRight className="w-4 h-4 ml-1" /></a>
+            </Button>
+            <Button asChild variant="secondary" size="lg">
+              <a href="#contact">Contact Us</a>
+            </Button>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-3 pt-2">
+            {[
+              ["Fast Delivery", "Orders processed quickly"],
+              ["Secure Payments", "Checkout with confidence"],
+              ["Quality Products", "Hand-picked catalog"],
+            ].map(([title, desc]) => (
+              <div key={title} className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <p className="font-semibold text-sm">{title}</p>
+                <p className="text-xs text-white/65 mt-1">{desc}</p>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="flex gap-1 border-b border-border">
-          {(["products", "earnings"] as Tab[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors capitalize ${
-                tab === t
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t === "products" ? "Products" : "Earnings & Wallet"}
-            </button>
-          ))}
+        <div className="grid gap-4">
+          {featured.length > 0 ? featured.map((p) => (
+            <div key={p.id} className="rounded-2xl bg-white text-slate-900 p-4 shadow-xl">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs text-slate-500">Featured product</p>
+                  <h3 className="font-semibold text-lg">{p.name}</h3>
+                </div>
+                <Badge>{p.currency}</Badge>
+              </div>
+              <p className="text-sm text-slate-600 mt-2 line-clamp-2">{p.description ?? "Popular product in the store."}</p>
+              <div className="flex items-center justify-between mt-4">
+                <p className="text-2xl font-bold">${Number(p.price).toFixed(2)}</p>
+                <Button asChild size="sm">
+                  <Link href={`/shop/checkout/${p.id}`}>Buy Now</Link>
+                </Button>
+              </div>
+            </div>
+          )) : (
+            <div className="rounded-2xl bg-white/5 border border-white/10 p-6 text-white/80">
+              <p className="font-medium">No products yet</p>
+              <p className="text-sm mt-1">Add your first item to start selling online.</p>
+            </div>
+          )}
         </div>
-
-        {tab === "products" ? <ProductsTab /> : <EarningsTab />}
       </div>
-    </Layout>
+    </section>
+  );
+}
+
+function StorefrontNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
+  return (
+    <div className="flex gap-1 border-b border-border">
+      {(["products", "earnings"] as Tab[]).map((t) => (
+        <button
+          key={t}
+          onClick={() => setTab(t)}
+          className={`px-5 py-2.5 text-sm font-medium border-b-2 transition-colors capitalize ${
+            tab === t
+              ? "border-primary text-primary"
+              : "border-transparent text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {t === "products" ? "Shop" : "Earnings & Wallet"}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -80,7 +147,7 @@ function ProductsTab() {
 
   function handleCreate() {
     createProduct.mutate(
-      { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category },
+      { data: { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category } },
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
@@ -131,130 +198,101 @@ function ProductsTab() {
 
   return (
     <>
-      {/* Store stats strip */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
-              <Package className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Active Products</p>
-              <p className="text-xl font-bold">{activeCount}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-green-50 text-green-600">
-              <Tag className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Total Stock</p>
-              <p className="text-xl font-bold">{totalStock.toLocaleString()}</p>
-            </div>
-          </CardContent>
-        </Card>
-        <Card className="shadow-sm">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
-              <Star className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Units Sold</p>
-              <p className="text-xl font-bold">{totalSold.toLocaleString()}</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="flex items-center gap-3">
-        <Input
-          placeholder="Search products or categories…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="max-w-xs"
-        />
-        <div className="flex-1" />
-        <p className="text-sm text-muted-foreground">{filtered.length} product{filtered.length !== 1 ? "s" : ""}</p>
-        <Button
-          onClick={() => { resetForm(); setShowCreate(true); }}
-          size="sm"
-          disabled={!online}
-          title={!online ? "Cannot add products while offline" : undefined}
-        >
-          <Plus className="w-4 h-4 mr-2" /> Add Product
-        </Button>
-      </div>
-
-      {!online && (
-        <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
-          <WifiOff className="w-4 h-4 shrink-0" />
-          <span>Browsing cached products — edits require an internet connection.</span>
+      <section id="shop" className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <StatCard icon={Package} label="Active Products" value={activeCount} />
+          <StatCard icon={TagIcon} label="Total Stock" value={totalStock.toLocaleString()} />
+          <StatCard icon={Star} label="Units Sold" value={totalSold.toLocaleString()} />
         </div>
-      )}
 
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-52 rounded-xl" />)}
+        <div className="flex items-center gap-3">
+          <Input
+            placeholder="Search products or categories…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="max-w-xs"
+          />
+          <div className="flex-1" />
+          <p className="text-sm text-muted-foreground">{filtered.length} product{filtered.length !== 1 ? "s" : ""}</p>
+          <Button
+            onClick={() => { resetForm(); setShowCreate(true); }}
+            size="sm"
+            disabled={!online}
+            title={!online ? "Cannot add products while offline" : undefined}
+          >
+            <Plus className="w-4 h-4 mr-2" /> Add Product
+          </Button>
         </div>
-      ) : filtered.length === 0 ? (
-        <div className="text-center py-20 border border-dashed rounded-xl text-muted-foreground">
-          <ShoppingBag className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">{search ? "No matching products" : "No products yet"}</p>
-          <p className="text-sm mt-1">{search ? "Try a different search term." : "Add your first product to start selling."}</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map(p => (
-            <Card key={p.id} className="shadow-sm hover:shadow-md transition-shadow group">
-              <CardContent className="p-5 flex flex-col gap-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-base leading-tight line-clamp-2">{p.name}</h3>
-                    {p.category && (
-                      <span className="inline-block mt-0.5 text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{p.category}</span>
-                    )}
-                  </div>
-                  <Badge variant={p.isActive ? "default" : "secondary"} className="shrink-0 text-xs">
-                    {p.isActive ? "Live" : "Draft"}
-                  </Badge>
-                </div>
 
-                {p.description && (
-                  <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
-                )}
+        {!online && (
+          <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>Browsing cached products — edits require an internet connection.</span>
+          </div>
+        )}
 
-                <div className="flex items-center justify-between pt-1">
-                  <div>
-                    <span className="text-2xl font-bold">${Number(p.price).toFixed(2)}</span>
-                    <span className="text-xs text-muted-foreground ml-1">{p.currency}</span>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-52 rounded-xl" />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-20 border border-dashed rounded-xl text-muted-foreground">
+            <ShoppingBag className="w-10 h-10 mx-auto mb-3 opacity-30" />
+            <p className="font-medium">{search ? "No matching products" : "No products yet"}</p>
+            <p className="text-sm mt-1">{search ? "Try a different search term." : "Add your first product to start selling."}</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filtered.map(p => (
+              <Card key={p.id} className="shadow-sm hover:shadow-md transition-shadow group">
+                <CardContent className="p-5 flex flex-col gap-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex-1 min-w-0">
+                      <h3 className="font-semibold text-base leading-tight line-clamp-2">{p.name}</h3>
+                      {p.category && (
+                        <span className="inline-block mt-0.5 text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{p.category}</span>
+                      )}
+                    </div>
+                    <Badge variant={p.isActive ? "default" : "secondary"} className="shrink-0 text-xs">
+                      {p.isActive ? "Live" : "Draft"}
+                    </Badge>
                   </div>
-                  <div className="text-right">
-                    <div className="text-sm font-medium">{p.stock} in stock</div>
-                    <div className="text-xs text-muted-foreground">{p.totalSold} sold</div>
-                  </div>
-                </div>
 
-                <div className="flex gap-2 pt-2 border-t border-border/50">
-                  <Link href={`/shop/checkout/${p.id}`} className="flex-1">
-                    <Button variant="default" size="sm" className="w-full text-xs" disabled={!p.isActive || p.stock === 0}>
-                      <ShoppingCart className="w-3 h-3 mr-1" />
-                      {p.stock === 0 ? "Out of Stock" : "Buy Now"}
+                  {p.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+                  )}
+
+                  <div className="flex items-center justify-between pt-1">
+                    <div>
+                      <span className="text-2xl font-bold">${Number(p.price).toFixed(2)}</span>
+                      <span className="text-xs text-muted-foreground ml-1">{p.currency}</span>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-sm font-medium">{p.stock} in stock</div>
+                      <div className="text-xs text-muted-foreground">{p.totalSold} sold</div>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-2 border-t border-border/50">
+                    <Link href={`/shop/checkout/${p.id}`} className="flex-1">
+                      <Button variant="default" size="sm" className="w-full text-xs" disabled={!p.isActive || p.stock === 0}>
+                        <ShoppingCart className="w-3 h-3 mr-1" />
+                        {p.stock === 0 ? "Out of Stock" : "Buy Now"}
+                      </Button>
+                    </Link>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="px-2" disabled={!online}>
+                      <Edit2 className="w-3.5 h-3.5" />
                     </Button>
-                  </Link>
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="px-2" disabled={!online}>
-                    <Edit2 className="w-3.5 h-3.5" />
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(p.id)} className="px-2 text-destructive hover:text-destructive" disabled={!online}>
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
+                    <Button variant="ghost" size="sm" onClick={() => handleDelete(p.id)} className="px-2 text-destructive hover:text-destructive" disabled={!online}>
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
 
       <ProductDialog
         open={showCreate || editing !== null}
@@ -325,13 +363,6 @@ function EarningsTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      {!online && (
-        <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
-          <WifiOff className="w-4 h-4 shrink-0" />
-          <span>You're offline — showing the last cached earnings data.</span>
-        </div>
-      )}
-
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <EarningsCard icon={TrendingUp} label="Total Revenue" value={`$${summary?.totalRevenue.toFixed(2) ?? "0.00"}`} color="text-green-600" />
         <EarningsCard icon={Wallet} label="Available Balance" value={`$${summary?.availableBalance.toFixed(2) ?? "0.00"}`} color="text-primary" />
@@ -401,6 +432,111 @@ function EarningsTab() {
       </Card>
     </div>
   );
+}
+
+function AboutSection() {
+  return (
+    <section id="about" className="grid lg:grid-cols-2 gap-6 items-start">
+      <Card>
+        <CardHeader>
+          <CardTitle>About Us</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-muted-foreground">
+          <p>We offer a wide range of products at affordable prices. Our mission is to provide quality goods to our customers.</p>
+          <p>Shop online anytime, and manage your store offline-friendly for the admin experience.</p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Login / Cart</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div id="cart" className="rounded-xl border p-4 bg-muted/20">
+            <p className="font-medium">Cart</p>
+            <p className="text-sm text-muted-foreground">Buy products directly from the catalog with the checkout flow.</p>
+          </div>
+          <div id="login" className="rounded-xl border p-4 bg-muted/20">
+            <p className="font-medium">Login</p>
+            <p className="text-sm text-muted-foreground">Use the user switcher in the top-right to change accounts.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function ContactSection() {
+  return (
+    <section id="contact" className="grid lg:grid-cols-2 gap-6 items-start">
+      <Card>
+        <CardHeader>
+          <CardTitle>Contact Us</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center gap-3 rounded-xl border p-3">
+              <Phone className="w-4 h-4 text-primary" />
+              <span className="text-sm">+1 (555) 123-4567</span>
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border p-3">
+              <Mail className="w-4 h-4 text-primary" />
+              <span className="text-sm">support@isacwallz.com</span>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center gap-3 rounded-xl border p-3">
+              <Facebook className="w-4 h-4 text-primary" />
+              <span className="text-sm">Facebook</span>
+            </div>
+            <div className="flex items-center gap-3 rounded-xl border p-3">
+              <Instagram className="w-4 h-4 text-primary" />
+              <span className="text-sm">Instagram</span>
+            </div>
+          </div>
+          <form className="grid gap-3">
+            <Input placeholder="Your Email" type="email" required />
+            <Textarea placeholder="Your Message..." required />
+            <Button type="submit">Send Message</Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Store Details</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm text-muted-foreground">
+          <p>Open Monday to Saturday</p>
+          <p>Secure checkout and fast order processing</p>
+          <p>Customer support for product and payment inquiries</p>
+          <div className="rounded-xl border p-4 bg-muted/20">
+            <p className="font-medium text-foreground">Need help?</p>
+            <p className="mt-1">Reach out anytime and we’ll get back to you quickly.</p>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function StatCard({ icon: Icon, label, value }: { icon: any; label: string; value: string | number }) {
+  return (
+    <Card className="shadow-sm">
+      <CardContent className="p-4 flex items-center gap-3">
+        <div className="p-2 rounded-lg bg-muted text-primary">
+          <Icon className="w-4 h-4" />
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-xl font-bold">{value}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function TagIcon(props: any) {
+  return <Tag {...props} />;
 }
 
 function EarningsCard({ icon: Icon, label, value, color }: any) {
