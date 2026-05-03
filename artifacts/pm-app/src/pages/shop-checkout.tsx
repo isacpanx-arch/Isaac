@@ -198,8 +198,8 @@ export default function ShopCheckout() {
           <Card className="shadow-sm">
             <CardContent className="p-6 space-y-5">
               <div className="flex items-start gap-4 p-4 bg-muted/40 rounded-lg border">
-                <div className="w-14 h-14 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-                  <span className="text-2xl font-bold text-primary">{product.name[0]}</span>
+                <div className="w-20 h-20 rounded-lg overflow-hidden bg-primary/10 shrink-0">
+                  <img src={product.imageUrl || "/product-image.jpg"} alt={product.name} className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-semibold text-base">{product.name}</h3>

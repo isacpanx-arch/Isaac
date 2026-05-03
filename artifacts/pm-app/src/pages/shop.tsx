@@ -368,15 +368,15 @@ function ProductsTab() {
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
   const [search, setSearch] = useState("");
-  const [form, setForm] = useState({ name: "", description: "", price: "", currency: "USD", stock: "", category: "" });
+  const [form, setForm] = useState({ name: "", description: "", price: "", currency: "USD", stock: "", category: "", imageUrl: "" });
 
   function resetForm() {
-    setForm({ name: "", description: "", price: "", currency: "USD", stock: "", category: "" });
+    setForm({ name: "", description: "", price: "", currency: "USD", stock: "", category: "", imageUrl: "" });
   }
 
   function handleCreate() {
     createProduct.mutate(
-      { data: { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category } },
+      { data: { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category, imageUrl: form.imageUrl || undefined } },
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
@@ -391,7 +391,7 @@ function ProductsTab() {
   function handleUpdate() {
     if (!editing) return;
     updateProduct.mutate(
-      { id: editing, data: { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category } },
+      { id: editing, data: { name: form.name, description: form.description, price: Number(form.price), currency: form.currency, stock: Number(form.stock), category: form.category, imageUrl: form.imageUrl || undefined } },
       {
         onSuccess: () => {
           qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
@@ -413,7 +413,7 @@ function ProductsTab() {
   }
 
   function openEdit(p: NonNullable<typeof products>[number]) {
-    setForm({ name: p.name, description: p.description ?? "", price: String(p.price), currency: p.currency, stock: String(p.stock), category: p.category ?? "" });
+    setForm({ name: p.name, description: p.description ?? "", price: String(p.price), currency: p.currency, stock: String(p.stock), category: p.category ?? "", imageUrl: p.imageUrl ?? "" });
     setEditing(p.id);
   }
 
@@ -485,6 +485,10 @@ function ProductsTab() {
                     <Badge variant={p.isActive ? "default" : "secondary"} className="shrink-0 text-xs">
                       {p.isActive ? "Live" : "Draft"}
                     </Badge>
+                  </div>
+
+                  <div className="aspect-video rounded-lg overflow-hidden bg-muted border">
+                    <img src={p.imageUrl || "/product-image.jpg"} alt={p.name} className="w-full h-full object-cover" />
                   </div>
 
                   {p.description && (
@@ -568,6 +572,10 @@ function ProductDialog({ open, title, form, setForm, onSubmit, onClose, loading 
             <div className="grid gap-1.5">
               <Label>Category</Label>
               <Input value={form.category} onChange={e => setForm((f: any) => ({ ...f, category: e.target.value }))} placeholder="e.g. Fashion" />
+            </div>
+            <div className="grid gap-1.5 col-span-2">
+              <Label>Photo URL</Label>
+              <Input value={form.imageUrl} onChange={e => setForm((f: any) => ({ ...f, imageUrl: e.target.value }))} placeholder="https://..." />
             </div>
           </div>
         </div>
