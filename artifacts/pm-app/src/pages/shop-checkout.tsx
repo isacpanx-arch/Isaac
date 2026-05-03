@@ -64,6 +64,7 @@ export default function ShopCheckout() {
   const [bankName, setBankName] = useState("");
   const [mobileNumber, setMobileNumber] = useState("+256");
   const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
+  const [shippingAddress, setShippingAddress] = useState("");
 
   const { currentUser } = useCurrentUser();
 
@@ -134,6 +135,46 @@ export default function ShopCheckout() {
           </button>
           <h1 className="text-2xl font-bold">Checkout</h1>
         </div>
+
+        <section id="checkout">
+          <Card className="shadow-sm">
+            <CardContent className="p-6 space-y-5">
+              <h2 className="text-xl font-semibold">Checkout</h2>
+              <div className="space-y-4">
+                <div>
+                  <Label>Full Name</Label>
+                  <Input className="mt-1" value={buyerName} onChange={e => setBuyerName(e.target.value)} placeholder="Jane Nakato" />
+                </div>
+                <div>
+                  <Label>Shipping Address</Label>
+                  <Input className="mt-1" value={shippingAddress} onChange={e => setShippingAddress(e.target.value)} placeholder="123 Main Street" />
+                </div>
+                <div>
+                  <Label>Payment Method</Label>
+                  <div className="mt-2 grid gap-2">
+                    {PAYMENT_METHODS.slice(0, 2).map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setMethod(m.id)}
+                        className={cn(
+                          "rounded-lg border px-4 py-3 text-left text-sm",
+                          method === m.id ? "border-primary bg-primary/5" : "border-border"
+                        )}
+                      >
+                        <div className="font-medium">{m.label}</div>
+                        <div className="text-xs text-muted-foreground">{m.description}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Button className="w-full" onClick={handlePlaceOrder} disabled={!buyerName || !shippingAddress || !method}>
+                  Complete Purchase
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
 
         {/* Step indicators */}
         <div className="flex items-center gap-0">
