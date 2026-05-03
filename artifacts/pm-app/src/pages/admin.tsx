@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,6 +14,10 @@ import { useCurrentUser } from "@/contexts/user-context";
 import { ShieldAlert, TrendingUp, Users, Package, ArrowUpCircle, CheckCircle2, Activity, Lock, Eye } from "lucide-react";
 import { format } from "date-fns";
 import { Redirect } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+
+const ADMIN_GATE_STORAGE_KEY = "orbit_admin_gate_unlocked";
+const ADMIN_GATE_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD ?? "isac-admin-2026";
 
 const STATUS_COLORS: Record<string, string> = {
   completed: "bg-green-100 text-green-800",
@@ -22,6 +28,9 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default function Admin() {
   const { currentUser, isLoading: userLoading } = useCurrentUser();
+  const { toast } = useToast();
+  const [gatePassword, setGatePassword] = useState("");
+  const [unlocked, setUnlocked] = useState(false);
   const [tab, setTab] = useState<"orders" | "withdrawals" | "activity">("orders");
   const [withdrawAmount, setWithdrawAmount] = useState("");
   const [withdrawNetwork, setWithdrawNetwork] = useState("mtn");
@@ -31,9 +40,47 @@ export default function Admin() {
   const { data: transactions } = useGetAdminTransactions({ type: "all" });
   const { data: stats } = useGetAdminStats();
 
+  useEffect(() => {
+    setUnlocked(localStorage.getItem(ADMIN_GATE_STORAGE_KEY) === "true");
+  }, []);
+
   if (userLoading || !currentUser) return null;
   if (!currentUser.isAdmin) {
     return <Redirect to="/dashboard" />;
+  }
+
+  if (!unlocked) {
+    return (
+      <Layout>
+        <div className="max-w-md mx-auto py-16">
+          <Card>
+            <CardHeader>
+              <CardTitle>Admin Access</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Enter admin password</Label>
+                <Input type="password" value={gatePassword} onChange={(e) => setGatePassword(e.target.value)} placeholder="Password" />
+              </div>
+              <Button
+                className="w-full"
+                onClick={() => {
+                  if (gatePassword === ADMIN_GATE_PASSWORD) {
+                    localStorage.setItem(ADMIN_GATE_STORAGE_KEY, "true");
+                    setUnlocked(true);
+                    toast({ title: "Admin access granted" });
+                    return;
+                  }
+                  toast({ title: "Wrong password", variant: "destructive" });
+                }}
+              >
+                Unlock Admin
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </Layout>
+    );
   }
 
   const orders = transactions?.orders ?? [];
