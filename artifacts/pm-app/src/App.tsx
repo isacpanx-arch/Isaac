@@ -15,6 +15,7 @@ import Shop from "@/pages/shop";
 import ShopCheckout from "@/pages/shop-checkout";
 import ShopWithdraw from "@/pages/shop-withdraw";
 import Admin from "@/pages/admin";
+import Auth from "@/pages/auth";
 
 const queryClient = new QueryClient();
 
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/team" component={Team} />
       <Route path="/settings" component={Settings} />
       <Route path="/shop" component={Shop} />
+      <Route path="/auth" component={Auth} />
       <Route path="/shop/checkout/:productId" component={ShopCheckout} />
       <Route path="/shop/withdraw" component={ShopWithdraw} />
       <Route path="/admin" component={Admin} />
