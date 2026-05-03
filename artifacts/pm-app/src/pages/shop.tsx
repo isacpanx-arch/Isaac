@@ -37,6 +37,7 @@ export default function Shop() {
         <StorefrontNav tab={tab} setTab={setTab} />
         {tab === "products" ? <ProductsTab /> : <EarningsTab />}
         <FeaturedProductSection />
+        <CartReviewSection />
         <SubscribeSection />
         <SponsoredAdsSection />
         <AboutSection />
@@ -183,6 +184,59 @@ function FeaturedProductSection() {
             </p>
             <Button onClick={() => addToCart(product)} id="add-to-cart">
               Add to Cart
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function CartReviewSection() {
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    setCart(readCart());
+  }, []);
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  return (
+    <section id="cart-review">
+      <Card>
+        <CardHeader>
+          <CardTitle>Your Cart</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <ul id="cart-items" className="space-y-3">
+            {cart.length === 0 ? (
+              <li className="text-sm text-muted-foreground">Your cart is empty.</li>
+            ) : (
+              cart.map((item) => (
+                <li key={item.id} className="flex items-center justify-between rounded-xl border p-3">
+                  <div>
+                    <p className="font-medium">{item.name}</p>
+                    <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+                  </div>
+                  <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+                </li>
+              ))
+            )}
+          </ul>
+          <div className="flex items-center justify-between border-t pt-3">
+            <p className="text-sm text-muted-foreground">{totalItems} item{totalItems !== 1 ? "s" : ""}</p>
+            <p className="text-lg font-bold">${total.toFixed(2)}</p>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => {
+              writeCart([]);
+              setCart([]);
+            }}>
+              Clear Cart
+            </Button>
+            <Button id="proceed-to-checkout" asChild>
+              <Link href="/shop/checkout/1">Proceed to Checkout</Link>
             </Button>
           </div>
         </CardContent>
