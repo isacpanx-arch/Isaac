@@ -441,6 +441,7 @@ export const ListTasksPriority = {
 
 export type GetRecentActivityParams = {
   limit?: number;
+  projectId?: number;
 };
 
 export type ListProductsParams = {

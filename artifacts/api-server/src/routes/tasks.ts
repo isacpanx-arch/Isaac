@@ -155,15 +155,48 @@ router.put("/tasks/:id", async (req, res) => {
       .where(eq(tasksTable.id, paramsParsed.data.id))
       .returning();
 
-    // Log activity for status changes
+    // Log activity for relevant changes
+    const activityEntries: (typeof activityTable.$inferInsert)[] = [];
+
     if (bodyParsed.data.status && bodyParsed.data.status !== existing.status) {
-      await db.insert(activityTable).values({
+      activityEntries.push({
         taskId: updated.id,
         projectId: updated.projectId,
         action: "status_changed",
         oldValue: existing.status,
         newValue: bodyParsed.data.status,
       });
+    }
+    if (bodyParsed.data.priority && bodyParsed.data.priority !== existing.priority) {
+      activityEntries.push({
+        taskId: updated.id,
+        projectId: updated.projectId,
+        action: "priority_changed",
+        oldValue: existing.priority,
+        newValue: bodyParsed.data.priority,
+      });
+    }
+    if (bodyParsed.data.assigneeId !== undefined && bodyParsed.data.assigneeId !== existing.assigneeId) {
+      activityEntries.push({
+        taskId: updated.id,
+        projectId: updated.projectId,
+        action: "assignee_changed",
+        oldValue: existing.assigneeId ? String(existing.assigneeId) : null,
+        newValue: bodyParsed.data.assigneeId ? String(bodyParsed.data.assigneeId) : null,
+      });
+    }
+    if (bodyParsed.data.title && bodyParsed.data.title !== existing.title) {
+      activityEntries.push({
+        taskId: updated.id,
+        projectId: updated.projectId,
+        action: "renamed",
+        oldValue: existing.title,
+        newValue: bodyParsed.data.title,
+      });
+    }
+
+    if (activityEntries.length > 0) {
+      await db.insert(activityTable).values(activityEntries);
     }
 
     res.json(await enrichTask(updated));

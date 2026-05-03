@@ -8,4 +8,5 @@
 
 export type GetRecentActivityParams = {
   limit?: number;
+  projectId?: number;
 };

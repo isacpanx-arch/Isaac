@@ -319,10 +319,11 @@ export const GetDashboardSummaryResponse = zod.object({
 /**
  * @summary Get recent task activity feed
  */
-export const getRecentActivityQueryLimitDefault = 10;
+export const getRecentActivityQueryLimitDefault = 20;
 
 export const GetRecentActivityQueryParams = zod.object({
   limit: zod.coerce.number().default(getRecentActivityQueryLimitDefault),
+  projectId: zod.coerce.number().optional(),
 });
 
 export const GetRecentActivityResponseItem = zod.object({

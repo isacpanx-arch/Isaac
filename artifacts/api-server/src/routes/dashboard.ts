@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { projectsTable, tasksTable, membersTable, activityTable } from "@workspace/db";
-import { sql, lt, isNotNull, desc } from "drizzle-orm";
+import { sql, desc, eq, and } from "drizzle-orm";
 import { GetRecentActivityQueryParams } from "@workspace/api-zod";
 
 const router = Router();
@@ -71,8 +71,13 @@ router.get("/dashboard/activity", async (req, res) => {
     res.status(400).json({ error: parsed.error.issues });
     return;
   }
-  const limit = parsed.data.limit ?? 10;
+  const limit = parsed.data.limit ?? 20;
+  const projectId = parsed.data.projectId ?? null;
   try {
+    const whereClause = projectId
+      ? eq(activityTable.projectId, projectId)
+      : undefined;
+
     const activities = await db
       .select({
         id: activityTable.id,
@@ -88,9 +93,10 @@ router.get("/dashboard/activity", async (req, res) => {
         memberName: membersTable.name,
       })
       .from(activityTable)
-      .leftJoin(tasksTable, sql`${activityTable.taskId} = ${tasksTable.id}`)
-      .leftJoin(projectsTable, sql`${activityTable.projectId} = ${projectsTable.id}`)
-      .leftJoin(membersTable, sql`${activityTable.memberId} = ${membersTable.id}`)
+      .leftJoin(tasksTable, eq(activityTable.taskId, tasksTable.id))
+      .leftJoin(projectsTable, eq(activityTable.projectId, projectsTable.id))
+      .leftJoin(membersTable, eq(activityTable.memberId, membersTable.id))
+      .where(whereClause)
       .orderBy(desc(activityTable.createdAt))
       .limit(limit);
 
