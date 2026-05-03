@@ -1,0 +1,21 @@
+{
+  "name": "Orbit Store",
+  "short_name": "Orbit",
+  "description": "Sell and manage products online",
+  "start_url": "/shop",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/orbit-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/orbit-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

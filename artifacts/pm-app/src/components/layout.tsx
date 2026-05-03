@@ -1,12 +1,13 @@
 import { Link, useLocation } from "wouter";
 import {
   LayoutDashboard, FolderKanban, CheckSquare, Users, Settings,
-  ShoppingBag, ShieldCheck, ChevronDown,
+  ShoppingBag, ShieldCheck, ChevronDown, WifiOff,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NotificationBell } from "@/components/notification-bell";
 import { useCurrentUser } from "@/contexts/user-context";
 import { useListMembers } from "@workspace/api-client-react";
+import { useOnline } from "@/hooks/use-online";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,10 +23,13 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const online = useOnline();
+
   return (
     <div className="flex h-screen w-full bg-background overflow-hidden">
       <Sidebar />
       <main className="flex-1 flex flex-col h-full overflow-hidden">
+        {!online && <OfflineBanner />}
         <Header />
         <div className="flex-1 overflow-auto p-6 md:p-8">
           <div className="mx-auto max-w-6xl">
@@ -33,6 +37,16 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </main>
+    </div>
+  );
+}
+
+function OfflineBanner() {
+  return (
+    <div className="flex items-center gap-2 px-6 py-2 bg-amber-50 border-b border-amber-200 text-amber-800 text-sm shrink-0">
+      <WifiOff className="w-4 h-4 shrink-0" />
+      <span className="font-medium">You're offline.</span>
+      <span className="text-amber-700">Showing cached data — changes won't be saved until you reconnect.</span>
     </div>
   );
 }
@@ -112,11 +126,11 @@ function Sidebar() {
   const { currentUser } = useCurrentUser();
 
   const navigation = [
+    { name: "Store", href: "/shop", icon: ShoppingBag },
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Projects", href: "/projects", icon: FolderKanban },
     { name: "Tasks", href: "/tasks", icon: CheckSquare },
     { name: "Team", href: "/team", icon: Users },
-    { name: "Shop", href: "/shop", icon: ShoppingBag },
   ];
 
   const adminNav = [
@@ -153,13 +167,13 @@ function Sidebar() {
           <div className="w-8 h-8 rounded bg-primary flex items-center justify-center text-primary-foreground">
             O
           </div>
-          Orbit
+          Orbit Store
         </div>
       </div>
 
       <div className="flex-1 py-6 px-4 space-y-1 overflow-y-auto">
         <div className="text-xs font-semibold text-sidebar-foreground/50 uppercase tracking-wider mb-4 px-2">
-          Workspace
+          Store
         </div>
         {navigation.map((item) => <NavLink key={item.name} item={item} />)}
 

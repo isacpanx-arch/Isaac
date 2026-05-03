@@ -16,29 +16,30 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
+import { useOnline } from "@/hooks/use-online";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import {
   ShoppingBag, Package, TrendingUp, Wallet, Plus, Edit2, Trash2,
-  ArrowDownToLine, CheckCircle2, Clock, DollarSign, ShoppingCart,
+  ArrowDownToLine, DollarSign, ShoppingCart, Tag, Star, WifiOff,
 } from "lucide-react";
 
-type Tab = "store" | "earnings";
+type Tab = "products" | "earnings";
 
 export default function Shop() {
-  const [tab, setTab] = useState<Tab>("store");
+  const [tab, setTab] = useState<Tab>("products");
   return (
     <Layout>
       <div className="flex flex-col gap-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Shop</h1>
-            <p className="text-muted-foreground mt-1">Sell your products and manage your earnings.</p>
+            <h1 className="text-3xl font-bold tracking-tight">Online Store</h1>
+            <p className="text-muted-foreground mt-1">Manage your products and track your sales.</p>
           </div>
         </div>
 
         <div className="flex gap-1 border-b border-border">
-          {(["store", "earnings"] as Tab[]).map((t) => (
+          {(["products", "earnings"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -48,20 +49,21 @@ export default function Shop() {
                   : "border-transparent text-muted-foreground hover:text-foreground"
               }`}
             >
-              {t === "store" ? "My Store" : "Earnings & Wallet"}
+              {t === "products" ? "Products" : "Earnings & Wallet"}
             </button>
           ))}
         </div>
 
-        {tab === "store" ? <StoreTab /> : <EarningsTab />}
+        {tab === "products" ? <ProductsTab /> : <EarningsTab />}
       </div>
     </Layout>
   );
 }
 
-function StoreTab() {
+function ProductsTab() {
   const qc = useQueryClient();
   const { toast } = useToast();
+  const online = useOnline();
   const { data: products, isLoading } = useListProducts({}, { query: { queryKey: getListProductsQueryKey() } });
   const createProduct = useCreateProduct();
   const updateProduct = useUpdateProduct();
@@ -69,6 +71,7 @@ function StoreTab() {
 
   const [showCreate, setShowCreate] = useState(false);
   const [editing, setEditing] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
   const [form, setForm] = useState({ name: "", description: "", price: "", currency: "USD", stock: "", category: "" });
 
   function resetForm() {
@@ -83,7 +86,7 @@ function StoreTab() {
           qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
           setShowCreate(false);
           resetForm();
-          toast({ title: "Product created" });
+          toast({ title: "Product added to store" });
         },
       }
     );
@@ -108,7 +111,7 @@ function StoreTab() {
     deleteProduct.mutate({ id }, {
       onSuccess: () => {
         qc.invalidateQueries({ queryKey: getListProductsQueryKey() });
-        toast({ title: "Product deleted" });
+        toast({ title: "Product removed" });
       },
     });
   }
@@ -118,39 +121,103 @@ function StoreTab() {
     setEditing(p.id);
   }
 
+  const filtered = (products ?? []).filter(p =>
+    !search || p.name.toLowerCase().includes(search.toLowerCase()) || (p.category ?? "").toLowerCase().includes(search.toLowerCase())
+  );
+
+  const activeCount = (products ?? []).filter(p => p.isActive).length;
+  const totalStock = (products ?? []).reduce((acc, p) => acc + p.stock, 0);
+  const totalSold = (products ?? []).reduce((acc, p) => acc + p.totalSold, 0);
+
   return (
     <>
-      <div className="flex justify-between items-center">
-        <p className="text-sm text-muted-foreground">{products?.length ?? 0} products</p>
-        <Button onClick={() => { resetForm(); setShowCreate(true); }} size="sm">
+      {/* Store stats strip */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card className="shadow-sm">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-blue-50 text-blue-600">
+              <Package className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Active Products</p>
+              <p className="text-xl font-bold">{activeCount}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-sm">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-green-50 text-green-600">
+              <Tag className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Total Stock</p>
+              <p className="text-xl font-bold">{totalStock.toLocaleString()}</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card className="shadow-sm">
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-purple-50 text-purple-600">
+              <Star className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-muted-foreground">Units Sold</p>
+              <p className="text-xl font-bold">{totalSold.toLocaleString()}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Input
+          placeholder="Search products or categories…"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="max-w-xs"
+        />
+        <div className="flex-1" />
+        <p className="text-sm text-muted-foreground">{filtered.length} product{filtered.length !== 1 ? "s" : ""}</p>
+        <Button
+          onClick={() => { resetForm(); setShowCreate(true); }}
+          size="sm"
+          disabled={!online}
+          title={!online ? "Cannot add products while offline" : undefined}
+        >
           <Plus className="w-4 h-4 mr-2" /> Add Product
         </Button>
       </div>
+
+      {!online && (
+        <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>Browsing cached products — edits require an internet connection.</span>
+        </div>
+      )}
 
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-52 rounded-xl" />)}
         </div>
-      ) : products?.length === 0 ? (
+      ) : filtered.length === 0 ? (
         <div className="text-center py-20 border border-dashed rounded-xl text-muted-foreground">
           <ShoppingBag className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="font-medium">No products yet</p>
-          <p className="text-sm mt-1">Add your first product to start selling.</p>
+          <p className="font-medium">{search ? "No matching products" : "No products yet"}</p>
+          <p className="text-sm mt-1">{search ? "Try a different search term." : "Add your first product to start selling."}</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {products?.map(p => (
-            <Card key={p.id} className="shadow-sm hover:shadow-md transition-shadow">
+          {filtered.map(p => (
+            <Card key={p.id} className="shadow-sm hover:shadow-md transition-shadow group">
               <CardContent className="p-5 flex flex-col gap-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <h3 className="font-semibold text-base leading-tight line-clamp-2">{p.name}</h3>
                     {p.category && (
-                      <span className="text-xs text-muted-foreground">{p.category}</span>
+                      <span className="inline-block mt-0.5 text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground">{p.category}</span>
                     )}
                   </div>
                   <Badge variant={p.isActive ? "default" : "secondary"} className="shrink-0 text-xs">
-                    {p.isActive ? "Active" : "Inactive"}
+                    {p.isActive ? "Live" : "Draft"}
                   </Badge>
                 </div>
 
@@ -171,14 +238,15 @@ function StoreTab() {
 
                 <div className="flex gap-2 pt-2 border-t border-border/50">
                   <Link href={`/shop/checkout/${p.id}`} className="flex-1">
-                    <Button variant="outline" size="sm" className="w-full text-xs">
-                      <ShoppingCart className="w-3 h-3 mr-1" /> Buy Now
+                    <Button variant="default" size="sm" className="w-full text-xs" disabled={!p.isActive || p.stock === 0}>
+                      <ShoppingCart className="w-3 h-3 mr-1" />
+                      {p.stock === 0 ? "Out of Stock" : "Buy Now"}
                     </Button>
                   </Link>
-                  <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="px-2">
+                  <Button variant="ghost" size="sm" onClick={() => openEdit(p)} className="px-2" disabled={!online}>
                     <Edit2 className="w-3.5 h-3.5" />
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => handleDelete(p.id)} className="px-2 text-destructive hover:text-destructive">
+                  <Button variant="ghost" size="sm" onClick={() => handleDelete(p.id)} className="px-2 text-destructive hover:text-destructive" disabled={!online}>
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
                 </div>
@@ -248,6 +316,7 @@ function ProductDialog({ open, title, form, setForm, onSubmit, onClose, loading 
 }
 
 function EarningsTab() {
+  const online = useOnline();
   const { data: summary, isLoading } = useGetEarningsSummary({ query: { queryKey: getGetEarningsSummaryQueryKey() } });
   const { data: orders } = useListOrders({ query: { queryKey: getListOrdersQueryKey() } });
   const { data: withdrawals } = useListWithdrawals({ query: { queryKey: getListWithdrawalsQueryKey() } });
@@ -256,7 +325,13 @@ function EarningsTab() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Big stats */}
+      {!online && (
+        <div className="flex items-center gap-2 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5">
+          <WifiOff className="w-4 h-4 shrink-0" />
+          <span>You're offline — showing the last cached earnings data.</span>
+        </div>
+      )}
+
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <EarningsCard icon={TrendingUp} label="Total Revenue" value={`$${summary?.totalRevenue.toFixed(2) ?? "0.00"}`} color="text-green-600" />
         <EarningsCard icon={Wallet} label="Available Balance" value={`$${summary?.availableBalance.toFixed(2) ?? "0.00"}`} color="text-primary" />
@@ -266,13 +341,12 @@ function EarningsTab() {
 
       <div className="flex justify-end">
         <Link href="/shop/withdraw">
-          <Button>
+          <Button disabled={!online} title={!online ? "Withdrawals require an internet connection" : undefined}>
             <ArrowDownToLine className="w-4 h-4 mr-2" /> Withdraw Funds
           </Button>
         </Link>
       </div>
 
-      {/* Recent Orders */}
       <Card className="shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Recent Orders</CardTitle>
@@ -300,7 +374,6 @@ function EarningsTab() {
         </CardContent>
       </Card>
 
-      {/* Recent Withdrawals */}
       <Card className="shadow-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Withdrawal History</CardTitle>
