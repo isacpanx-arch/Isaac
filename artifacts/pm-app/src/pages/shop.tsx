@@ -27,6 +27,12 @@ import {
 } from "lucide-react";
 
 type Tab = "products" | "earnings";
+type ContactDetails = {
+  phone: string;
+  email: string;
+};
+
+const CONTACT_STORAGE_KEY = "orbit_contact_details";
 
 export default function Shop() {
   const [tab, setTab] = useState<Tab>("products");
@@ -46,6 +52,21 @@ export default function Shop() {
       </div>
     </Layout>
   );
+}
+
+function readContactDetails(): ContactDetails {
+  if (typeof window === "undefined") return { phone: "+256753788782", email: "isacpanx@gmail.com" };
+  try {
+    const saved = localStorage.getItem(CONTACT_STORAGE_KEY);
+    if (!saved) return { phone: "+256753788782", email: "isacpanx@gmail.com" };
+    return JSON.parse(saved) as ContactDetails;
+  } catch {
+    return { phone: "+256753788782", email: "isacpanx@gmail.com" };
+  }
+}
+
+function writeContactDetails(details: ContactDetails) {
+  localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(details));
 }
 
 type CartItem = {
@@ -608,8 +629,11 @@ function AboutSection() {
 
 function ContactSection() {
   const { currentUser } = useCurrentUser();
-  const contactPhone = currentUser?.isAdmin ? "+256753788782" : "+256753788782";
-  const contactEmail = currentUser?.isAdmin ? "isacpanx@gmail.com" : "isacpanx@gmail.com";
+  const [details, setDetails] = useState<ContactDetails>({ phone: "+256753788782", email: "isacpanx@gmail.com" });
+
+  useEffect(() => {
+    setDetails(readContactDetails());
+  }, []);
 
   return (
     <section id="contact" className="grid lg:grid-cols-2 gap-6 items-start">
@@ -621,11 +645,11 @@ function ContactSection() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3 rounded-xl border p-3">
               <Phone className="w-4 h-4 text-primary" />
-              <span className="text-sm">{contactPhone}</span>
+              <span className="text-sm">{details.phone}</span>
             </div>
             <div className="flex items-center gap-3 rounded-xl border p-3">
               <Mail className="w-4 h-4 text-primary" />
-              <span className="text-sm">{contactEmail}</span>
+              <span className="text-sm">{details.email}</span>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -657,10 +681,18 @@ function ContactSection() {
           {currentUser?.isAdmin && (
             <div className="rounded-xl border p-4 bg-muted/20 space-y-2">
               <p className="font-medium text-foreground">Admin edit mode</p>
-              <p>Contact and store details can be updated manually from here.</p>
+              <p>Update the contact info manually and save it.</p>
               <div className="grid gap-2">
-                <Input defaultValue={contactPhone} />
-                <Input defaultValue={contactEmail} />
+                <Input
+                  value={details.phone}
+                  onChange={(e) => setDetails({ ...details, phone: e.target.value })}
+                  onBlur={() => writeContactDetails(details)}
+                />
+                <Input
+                  value={details.email}
+                  onChange={(e) => setDetails({ ...details, email: e.target.value })}
+                  onBlur={() => writeContactDetails(details)}
+                />
               </div>
             </div>
           )}
