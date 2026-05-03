@@ -31,8 +31,14 @@ type ContactDetails = {
   phone: string;
   email: string;
 };
+type SiteCopy = {
+  heroTitle: string;
+  heroSubtitle: string;
+  aboutText: string;
+};
 
 const CONTACT_STORAGE_KEY = "orbit_contact_details";
+const SITE_COPY_STORAGE_KEY = "orbit_site_copy";
 
 export default function Shop() {
   const [tab, setTab] = useState<Tab>("products");
@@ -67,6 +73,37 @@ function readContactDetails(): ContactDetails {
 
 function writeContactDetails(details: ContactDetails) {
   localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(details));
+}
+
+function readSiteCopy(): SiteCopy {
+  if (typeof window === "undefined") {
+    return {
+      heroTitle: "Welcome to Is@c.Wallz Online",
+      heroSubtitle: "Your one-stop shop for amazing deals and exclusive products.",
+      aboutText: "We offer a wide range of products at affordable prices. Our mission is to provide quality goods to our customers.",
+    };
+  }
+  try {
+    const saved = localStorage.getItem(SITE_COPY_STORAGE_KEY);
+    if (!saved) {
+      return {
+        heroTitle: "Welcome to Is@c.Wallz Online",
+        heroSubtitle: "Your one-stop shop for amazing deals and exclusive products.",
+        aboutText: "We offer a wide range of products at affordable prices. Our mission is to provide quality goods to our customers.",
+      };
+    }
+    return JSON.parse(saved) as SiteCopy;
+  } catch {
+    return {
+      heroTitle: "Welcome to Is@c.Wallz Online",
+      heroSubtitle: "Your one-stop shop for amazing deals and exclusive products.",
+      aboutText: "We offer a wide range of products at affordable prices. Our mission is to provide quality goods to our customers.",
+    };
+  }
+}
+
+function writeSiteCopy(copy: SiteCopy) {
+  localStorage.setItem(SITE_COPY_STORAGE_KEY, JSON.stringify(copy));
 }
 
 type CartItem = {
@@ -109,7 +146,13 @@ function addToCart(product: { id: number; name: string; price: string | number; 
 
 function StorefrontHero() {
   const { data: products } = useListProducts({}, { query: { queryKey: getListProductsQueryKey() } });
+  const [copy, setCopy] = useState<SiteCopy>(readSiteCopy());
+  const { currentUser } = useCurrentUser();
   const featured = products?.filter((p) => p.isActive).slice(0, 3) ?? [];
+
+  useEffect(() => {
+    setCopy(readSiteCopy());
+  }, []);
 
   return (
     <section id="home" className="rounded-3xl border bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white overflow-hidden">
@@ -117,8 +160,8 @@ function StorefrontHero() {
         <div className="space-y-6">
           <Badge className="bg-white/10 text-white hover:bg-white/15">Is@c.Wallz Online</Badge>
           <div className="space-y-3">
-            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">Welcome to Is@c.Wallz Online</h1>
-            <p className="text-white/75 text-lg max-w-xl">Your one-stop shop for amazing deals and exclusive products.</p>
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight">{copy.heroTitle}</h1>
+            <p className="text-white/75 text-lg max-w-xl">{copy.heroSubtitle}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button asChild size="lg">
@@ -140,6 +183,23 @@ function StorefrontHero() {
               </div>
             ))}
           </div>
+          {currentUser?.isAdmin && (
+            <div className="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-3">
+              <p className="text-sm font-semibold">Edit website text</p>
+              <Input
+                value={copy.heroTitle}
+                onChange={(e) => setCopy({ ...copy, heroTitle: e.target.value })}
+                onBlur={() => writeSiteCopy(copy)}
+                className="bg-white text-slate-900"
+              />
+              <Input
+                value={copy.heroSubtitle}
+                onChange={(e) => setCopy({ ...copy, heroSubtitle: e.target.value })}
+                onBlur={() => writeSiteCopy(copy)}
+                className="bg-white text-slate-900"
+              />
+            </div>
+          )}
         </div>
 
         <div className="grid gap-4">
@@ -597,6 +657,13 @@ function EarningsTab() {
 }
 
 function AboutSection() {
+  const { currentUser } = useCurrentUser();
+  const [copy, setCopy] = useState<SiteCopy>(readSiteCopy());
+
+  useEffect(() => {
+    setCopy(readSiteCopy());
+  }, []);
+
   return (
     <section id="about" className="grid lg:grid-cols-2 gap-6 items-start">
       <Card>
@@ -604,8 +671,18 @@ function AboutSection() {
           <CardTitle>About Us</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 text-muted-foreground">
-          <p>We offer a wide range of products at affordable prices. Our mission is to provide quality goods to our customers.</p>
+          <p>{copy.aboutText}</p>
           <p>Shop online anytime, and manage your store offline-friendly for the admin experience.</p>
+          {currentUser?.isAdmin && (
+            <div className="space-y-2 rounded-xl border p-4 bg-muted/20">
+              <p className="font-medium text-foreground">Edit about text</p>
+              <Textarea
+                value={copy.aboutText}
+                onChange={(e) => setCopy({ ...copy, aboutText: e.target.value })}
+                onBlur={() => writeSiteCopy(copy)}
+              />
+            </div>
+          )}
         </CardContent>
       </Card>
       <Card>
