@@ -33,6 +33,7 @@ export default function Shop() {
     <Layout>
       <div className="flex flex-col gap-8">
         <StorefrontHero />
+        <BannerAd />
         <StorefrontNav tab={tab} setTab={setTab} />
         {tab === "products" ? <ProductsTab /> : <EarningsTab />}
         <AboutSection />
@@ -559,6 +560,16 @@ function ContactSection() {
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+function BannerAd() {
+  return (
+    <div className="ad-banner">
+      <a href="https://advertiser.com" target="_blank" rel="noreferrer">
+        <img src="/ad-image.jpg" alt="Advertiser Ad" className="w-full rounded-2xl border object-cover" />
+      </a>
+    </div>
   );
 }
 
