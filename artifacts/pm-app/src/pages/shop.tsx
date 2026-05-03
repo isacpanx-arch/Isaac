@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Layout } from "@/components/layout";
 import {
   useListProducts, useCreateProduct, useUpdateProduct, useDeleteProduct,
@@ -22,7 +22,7 @@ import { format } from "date-fns";
 import {
   ShoppingBag, Package, TrendingUp, Wallet, Plus, Edit2, Trash2,
   ArrowDownToLine, ShoppingCart, Tag, Star, WifiOff, ChevronRight,
-  Phone, Mail, CreditCard, MessageCircle, Facebook, Instagram,
+  Phone, Mail, Facebook, Instagram,
 } from "lucide-react";
 
 type Tab = "products" | "earnings";
@@ -105,6 +105,10 @@ function StorefrontHero() {
       </div>
     </section>
   );
+}
+
+function CartLinks() {
+  return null;
 }
 
 function StorefrontNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
