@@ -36,6 +36,8 @@ export default function Shop() {
         <BannerAd />
         <StorefrontNav tab={tab} setTab={setTab} />
         {tab === "products" ? <ProductsTab /> : <EarningsTab />}
+        <SubscribeSection />
+        <SponsoredAdsSection />
         <AboutSection />
         <ContactSection />
       </div>
@@ -570,6 +572,41 @@ function BannerAd() {
         <img src="/ad-image.jpg" alt="Advertiser Ad" className="w-full rounded-2xl border object-cover" />
       </a>
     </div>
+  );
+}
+
+function SubscribeSection() {
+  return (
+    <section id="subscribe">
+      <Card>
+        <CardHeader>
+          <CardTitle>Subscribe for Exclusive Deals</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="text-sm text-muted-foreground">Get premium access to discounts, new arrivals, and more!</p>
+          <Button id="subscribe-button">Subscribe Now</Button>
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+function SponsoredAdsSection() {
+  return (
+    <section id="advertisement">
+      <Card>
+        <CardHeader>
+          <CardTitle>Sponsored Ads</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="ad-banner">
+            <a href="https://advertiser.com" target="_blank" rel="noreferrer">
+              <img src="/ad-banner.jpg" alt="Advertiser's ad" className="w-full rounded-2xl border object-cover" />
+            </a>
+          </div>
+        </CardContent>
+      </Card>
+    </section>
   );
 }
 
