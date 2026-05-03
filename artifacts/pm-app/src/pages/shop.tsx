@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Layout } from "@/components/layout";
+import { useCurrentUser } from "@/contexts/user-context";
 import {
   useListProducts, useCreateProduct, useUpdateProduct, useDeleteProduct,
   useGetEarningsSummary, useListOrders, useListWithdrawals,
@@ -606,6 +607,10 @@ function AboutSection() {
 }
 
 function ContactSection() {
+  const { currentUser } = useCurrentUser();
+  const contactPhone = currentUser?.isAdmin ? "+256753788782" : "+256753788782";
+  const contactEmail = currentUser?.isAdmin ? "isacpanx@gmail.com" : "isacpanx@gmail.com";
+
   return (
     <section id="contact" className="grid lg:grid-cols-2 gap-6 items-start">
       <Card>
@@ -616,11 +621,11 @@ function ContactSection() {
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3 rounded-xl border p-3">
               <Phone className="w-4 h-4 text-primary" />
-              <span className="text-sm">+1 (555) 123-4567</span>
+              <span className="text-sm">{contactPhone}</span>
             </div>
             <div className="flex items-center gap-3 rounded-xl border p-3">
               <Mail className="w-4 h-4 text-primary" />
-              <span className="text-sm">support@isacwallz.com</span>
+              <span className="text-sm">{contactEmail}</span>
             </div>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -649,6 +654,16 @@ function ContactSection() {
           <p>Open Monday to Saturday</p>
           <p>Secure checkout and fast order processing</p>
           <p>Customer support for product and payment inquiries</p>
+          {currentUser?.isAdmin && (
+            <div className="rounded-xl border p-4 bg-muted/20 space-y-2">
+              <p className="font-medium text-foreground">Admin edit mode</p>
+              <p>Contact and store details can be updated manually from here.</p>
+              <div className="grid gap-2">
+                <Input defaultValue={contactPhone} />
+                <Input defaultValue={contactEmail} />
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             <Button asChild size="sm" variant="outline">
               <Link href="/auth">Login / Sign Up</Link>
