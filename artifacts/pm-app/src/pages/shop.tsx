@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Layout } from "@/components/layout";
 import {
   useListProducts, useCreateProduct, useUpdateProduct, useDeleteProduct,
@@ -40,6 +40,44 @@ export default function Shop() {
       </div>
     </Layout>
   );
+}
+
+type CartItem = {
+  id: number;
+  name: string;
+  price: number;
+  currency: string;
+  quantity: number;
+};
+
+function readCart(): CartItem[] {
+  if (typeof window === "undefined") return [];
+  try {
+    return JSON.parse(localStorage.getItem("cart") ?? "[]") as CartItem[];
+  } catch {
+    return [];
+  }
+}
+
+function writeCart(cart: CartItem[]) {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function addToCart(product: { id: number; name: string; price: string | number; currency: string }) {
+  const cart = readCart();
+  const existing = cart.find((item) => item.id === product.id);
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      currency: product.currency,
+      quantity: 1,
+    });
+  }
+  writeCart(cart);
 }
 
 function StorefrontHero() {
@@ -90,9 +128,14 @@ function StorefrontHero() {
               <p className="text-sm text-slate-600 mt-2 line-clamp-2">{p.description ?? "Popular product in the store."}</p>
               <div className="flex items-center justify-between mt-4">
                 <p className="text-2xl font-bold">${Number(p.price).toFixed(2)}</p>
-                <Button asChild size="sm">
-                  <Link href={`/shop/checkout/${p.id}`}>Buy Now</Link>
-                </Button>
+                  <div className="flex gap-2">
+                    <Button asChild size="sm">
+                      <Link href={`/shop/checkout/${p.id}`}>Buy Now</Link>
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => addToCart(p)}>
+                      Add to Cart
+                    </Button>
+                  </div>
               </div>
             </div>
           )) : (
@@ -105,10 +148,6 @@ function StorefrontHero() {
       </div>
     </section>
   );
-}
-
-function CartLinks() {
-  return null;
 }
 
 function StorefrontNav({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
@@ -520,6 +559,50 @@ function ContactSection() {
         </CardContent>
       </Card>
     </section>
+  );
+}
+
+function CartPreview() {
+  const [cart, setCart] = useState<CartItem[]>([]);
+
+  useEffect(() => {
+    setCart(readCart());
+  }, []);
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">{totalItems} item{totalItems !== 1 ? "s" : ""}</p>
+        <Button variant="outline" size="sm" onClick={() => {
+          writeCart([]);
+          setCart([]);
+        }}>
+          Clear Cart
+        </Button>
+      </div>
+      {cart.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Your cart is empty.</p>
+      ) : (
+        <div className="space-y-3">
+          {cart.map((item) => (
+            <div key={item.id} className="flex items-center justify-between rounded-xl border p-3">
+              <div>
+                <p className="font-medium">{item.name}</p>
+                <p className="text-xs text-muted-foreground">Qty: {item.quantity}</p>
+              </div>
+              <p className="font-semibold">${(item.price * item.quantity).toFixed(2)}</p>
+            </div>
+          ))}
+          <div className="flex items-center justify-between border-t pt-3">
+            <p className="font-medium">Total</p>
+            <p className="text-lg font-bold">${total.toFixed(2)}</p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
