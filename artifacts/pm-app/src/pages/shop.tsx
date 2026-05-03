@@ -36,6 +36,7 @@ export default function Shop() {
         <BannerAd />
         <StorefrontNav tab={tab} setTab={setTab} />
         {tab === "products" ? <ProductsTab /> : <EarningsTab />}
+        <FeaturedProductSection />
         <SubscribeSection />
         <SponsoredAdsSection />
         <AboutSection />
@@ -149,6 +150,43 @@ function StorefrontHero() {
           )}
         </div>
       </div>
+    </section>
+  );
+}
+
+function FeaturedProductSection() {
+  const { data: products } = useListProducts({}, { query: { queryKey: getListProductsQueryKey() } });
+  const product = products?.find((p) => p.isActive) ?? products?.[0];
+
+  if (!product) return null;
+
+  return (
+    <section className="product-page" id="product-page">
+      <Card>
+        <CardContent className="grid gap-6 lg:grid-cols-2 p-6">
+          <div className="product-images">
+            <img
+              src="/product-image.jpg"
+              alt={product.name}
+              className="w-full rounded-2xl border object-cover"
+            />
+          </div>
+          <div className="product-info space-y-4">
+            <div>
+              <h1 className="text-3xl font-bold">{product.name}</h1>
+              <p className="mt-2 text-muted-foreground">
+                {product.description || "Product Description here"}
+              </p>
+            </div>
+            <p className="text-2xl font-bold">
+              Price: ${Number(product.price).toFixed(2)}
+            </p>
+            <Button onClick={() => addToCart(product)} id="add-to-cart">
+              Add to Cart
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
     </section>
   );
 }
