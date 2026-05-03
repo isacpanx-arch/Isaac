@@ -179,6 +179,7 @@ export interface Member {
   email: string;
   role: string;
   avatarUrl?: string | null;
+  isAdmin: boolean;
   createdAt: string;
 }
 
@@ -194,6 +195,7 @@ export interface UpdateMemberBody {
   email?: string;
   role?: string;
   avatarUrl?: string | null;
+  isAdmin?: boolean;
 }
 
 export type DashboardSummaryProjectsByStatusItem = {
@@ -385,6 +387,69 @@ export interface CreateWithdrawalBody {
   note?: string | null;
 }
 
+export interface Notification {
+  id: number;
+  memberId: number;
+  title: string;
+  body: string;
+  type: string;
+  isRead: boolean;
+  relatedProjectId?: number | null;
+  relatedTaskId?: number | null;
+  createdAt: string;
+}
+
+export type AdminTransactionsOrdersItem = {
+  id: number;
+  productId: number;
+  productName: string;
+  memberId?: number | null;
+  memberName?: string | null;
+  quantity: number;
+  totalAmount: number;
+  currency: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone?: string | null;
+  transactionRef?: string | null;
+  createdAt: string;
+};
+
+export type AdminTransactionsWithdrawalsItem = {
+  id: number;
+  memberId?: number | null;
+  memberName?: string | null;
+  amount: number;
+  currency: string;
+  mobileNumber: string;
+  network: string;
+  status: string;
+  reference?: string | null;
+  note?: string | null;
+  createdAt: string;
+};
+
+export interface AdminTransactions {
+  orders?: AdminTransactionsOrdersItem[];
+  withdrawals?: AdminTransactionsWithdrawalsItem[];
+}
+
+export interface AdminStats {
+  totalOrders: number;
+  totalRevenue: number;
+  completedOrders: number;
+  totalWithdrawals: number;
+  totalWithdrawn: number;
+  totalMembers: number;
+  adminMembers: number;
+  totalProjects: number;
+  activeProjects: number;
+  totalTasks: number;
+  completedTasks: number;
+}
+
 export interface EarningsSummary {
   totalRevenue: number;
   pendingRevenue: number;
@@ -437,6 +502,49 @@ export const ListTasksPriority = {
   medium: "medium",
   high: "high",
   urgent: "urgent",
+} as const;
+
+export type ListNotificationsParams = {
+  memberId: number;
+  unreadOnly?: boolean;
+};
+
+export type MarkAllNotificationsReadBody = {
+  memberId: number;
+};
+
+export type MarkAllNotificationsRead200 = {
+  updated: number;
+};
+
+export type SubscribeToProjectBody = {
+  memberId: number;
+};
+
+export type SubscribeToProject201 = {
+  ok: boolean;
+};
+
+export type UnsubscribeFromProjectBody = {
+  memberId: number;
+};
+
+export type UnsubscribeFromProject200 = {
+  ok: boolean;
+};
+
+export type GetAdminTransactionsParams = {
+  type?: GetAdminTransactionsType;
+  limit?: number;
+};
+
+export type GetAdminTransactionsType =
+  (typeof GetAdminTransactionsType)[keyof typeof GetAdminTransactionsType];
+
+export const GetAdminTransactionsType = {
+  orders: "orders",
+  withdrawals: "withdrawals",
+  all: "all",
 } as const;
 
 export type GetRecentActivityParams = {

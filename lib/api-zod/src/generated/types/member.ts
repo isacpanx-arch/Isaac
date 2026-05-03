@@ -12,5 +12,6 @@ export interface Member {
   email: string;
   role: string;
   avatarUrl?: string | null;
+  isAdmin: boolean;
   createdAt: Date;
 }

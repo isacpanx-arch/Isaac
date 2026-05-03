@@ -6,6 +6,7 @@ import {
   getGetProductQueryKey, getListOrdersQueryKey, getGetEarningsSummaryQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useCurrentUser } from "@/contexts/user-context";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,8 @@ export default function ShopCheckout() {
   const [mobileNumber, setMobileNumber] = useState("+256");
   const [confirmedOrder, setConfirmedOrder] = useState<any>(null);
 
+  const { currentUser } = useCurrentUser();
+
   if (isLoading) {
     return (
       <Layout>
@@ -104,6 +107,7 @@ export default function ShopCheckout() {
         bankAccountNumber: bankAccount || undefined,
         bankName: bankName || undefined,
         mobileNumber: mobileNumber !== "+256" ? mobileNumber : undefined,
+        memberId: currentUser?.id,
       },
       {
         onSuccess: (order) => {

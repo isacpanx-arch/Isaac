@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
-import { tasksTable, projectsTable, membersTable, activityTable } from "@workspace/db";
+import { tasksTable, projectsTable, membersTable, activityTable, notificationsTable, projectSubscriptionsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import {
   CreateTaskBody,
@@ -93,6 +93,26 @@ router.post("/tasks", async (req, res) => {
       action: "created",
       newValue: task.title,
     });
+
+    // Notify project subscribers about new task
+    await notifyProjectSubscribers(task.projectId, task.assigneeId ?? null, {
+      title: "New task created",
+      body: `"${task.title}" was added to the project.`,
+      type: "task_created",
+      relatedProjectId: task.projectId,
+      relatedTaskId: task.id,
+    });
+
+    // Notify assignee specifically
+    if (task.assigneeId) {
+      await createNotification(task.assigneeId, {
+        title: "Task assigned to you",
+        body: `You have been assigned "${task.title}".`,
+        type: "task_assigned",
+        relatedProjectId: task.projectId,
+        relatedTaskId: task.id,
+      });
+    }
 
     res.status(201).json(await enrichTask(task));
   } catch (err) {
@@ -199,6 +219,28 @@ router.put("/tasks/:id", async (req, res) => {
       await db.insert(activityTable).values(activityEntries);
     }
 
+    // Notify new assignee if changed
+    if (bodyParsed.data.assigneeId && bodyParsed.data.assigneeId !== existing.assigneeId) {
+      await createNotification(bodyParsed.data.assigneeId, {
+        title: "Task assigned to you",
+        body: `You have been assigned "${updated.title}".`,
+        type: "task_assigned",
+        relatedProjectId: updated.projectId,
+        relatedTaskId: updated.id,
+      });
+    }
+
+    // Notify subscribers on status change
+    if (bodyParsed.data.status && bodyParsed.data.status !== existing.status) {
+      await notifyProjectSubscribers(updated.projectId, updated.assigneeId ?? null, {
+        title: "Task status updated",
+        body: `"${updated.title}" moved to ${bodyParsed.data.status.replace("_", " ")}.`,
+        type: "status_changed",
+        relatedProjectId: updated.projectId,
+        relatedTaskId: updated.id,
+      });
+    }
+
     res.json(await enrichTask(updated));
   } catch (err) {
     req.log.error({ err }, "Failed to update task");
@@ -220,5 +262,43 @@ router.delete("/tasks/:id", async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
+async function createNotification(
+  memberId: number,
+  payload: { title: string; body: string; type: string; relatedProjectId?: number; relatedTaskId?: number },
+) {
+  try {
+    await db.insert(notificationsTable).values({
+      memberId,
+      title: payload.title,
+      body: payload.body,
+      type: payload.type,
+      relatedProjectId: payload.relatedProjectId ?? null,
+      relatedTaskId: payload.relatedTaskId ?? null,
+    });
+  } catch {
+    // non-critical — swallow
+  }
+}
+
+async function notifyProjectSubscribers(
+  projectId: number,
+  excludeMemberId: number | null,
+  payload: { title: string; body: string; type: string; relatedProjectId?: number; relatedTaskId?: number },
+) {
+  try {
+    const subs = await db
+      .select({ memberId: projectSubscriptionsTable.memberId })
+      .from(projectSubscriptionsTable)
+      .where(eq(projectSubscriptionsTable.projectId, projectId));
+    for (const sub of subs) {
+      if (sub.memberId !== excludeMemberId) {
+        await createNotification(sub.memberId, payload);
+      }
+    }
+  } catch {
+    // non-critical — swallow
+  }
+}
 
 export default router;

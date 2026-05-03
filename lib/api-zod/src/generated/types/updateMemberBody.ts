@@ -11,4 +11,5 @@ export interface UpdateMemberBody {
   email?: string;
   role?: string;
   avatarUrl?: string | null;
+  isAdmin?: boolean;
 }

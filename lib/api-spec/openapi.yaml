@@ -20,6 +20,10 @@ tags:
     description: Dashboard and analytics
   - name: shop
     description: Shop and marketplace operations
+  - name: notifications
+    description: In-app notification operations
+  - name: admin
+    description: Admin-only operations
 paths:
   /healthz:
     get:
@@ -338,6 +342,200 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DashboardSummary"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List notifications for a member
+      parameters:
+        - name: memberId
+          in: query
+          required: true
+          schema:
+            type: integer
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Notifications list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/{id}/read:
+    put:
+      operationId: markNotificationRead
+      tags: [notifications]
+      summary: Mark a single notification as read
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated notification
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  /notifications/mark-all-read:
+    post:
+      operationId: markAllNotificationsRead
+      tags: [notifications]
+      summary: Mark all notifications as read for a member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                memberId:
+                  type: integer
+              required: [memberId]
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: integer
+                required: [updated]
+
+  /projects/{id}/subscribers:
+    get:
+      operationId: getProjectSubscribers
+      tags: [projects]
+      summary: Get subscribers for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of subscriber member IDs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+
+  /projects/{id}/subscribe:
+    post:
+      operationId: subscribeToProject
+      tags: [projects]
+      summary: Subscribe a member to a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                memberId:
+                  type: integer
+              required: [memberId]
+      responses:
+        "201":
+          description: Subscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+    delete:
+      operationId: unsubscribeFromProject
+      tags: [projects]
+      summary: Unsubscribe a member from a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                memberId:
+                  type: integer
+              required: [memberId]
+      responses:
+        "200":
+          description: Unsubscribed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                required: [ok]
+
+  /admin/transactions:
+    get:
+      operationId: getAdminTransactions
+      tags: [admin]
+      summary: Get all orders and withdrawals (admin only)
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [orders, withdrawals, all]
+            default: all
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+      responses:
+        "200":
+          description: Admin transaction history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminTransactions"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin-level system statistics
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
 
   /dashboard/activity:
     get:
@@ -784,10 +982,12 @@ components:
         avatarUrl:
           type: string
           nullable: true
+        isAdmin:
+          type: boolean
         createdAt:
           type: string
           format: date-time
-      required: [id, name, email, role, createdAt]
+      required: [id, name, email, role, isAdmin, createdAt]
 
     CreateMemberBody:
       type: object
@@ -815,6 +1015,8 @@ components:
         avatarUrl:
           type: string
           nullable: true
+        isAdmin:
+          type: boolean
 
     DashboardSummary:
       type: object
@@ -1091,6 +1293,137 @@ components:
           type: string
           nullable: true
       required: [amount, mobileNumber, network]
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        memberId:
+          type: integer
+        title:
+          type: string
+        body:
+          type: string
+        type:
+          type: string
+        isRead:
+          type: boolean
+        relatedProjectId:
+          type: integer
+          nullable: true
+        relatedTaskId:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, memberId, title, body, type, isRead, createdAt]
+
+    AdminTransactions:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              productId:
+                type: integer
+              productName:
+                type: string
+              memberId:
+                type: integer
+                nullable: true
+              memberName:
+                type: string
+                nullable: true
+              quantity:
+                type: integer
+              totalAmount:
+                type: number
+              currency:
+                type: string
+              paymentMethod:
+                type: string
+              paymentStatus:
+                type: string
+              buyerName:
+                type: string
+              buyerEmail:
+                type: string
+              buyerPhone:
+                type: string
+                nullable: true
+              transactionRef:
+                type: string
+                nullable: true
+              createdAt:
+                type: string
+                format: date-time
+            required: [id, productId, productName, quantity, totalAmount, currency, paymentMethod, paymentStatus, buyerName, buyerEmail, createdAt]
+        withdrawals:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              memberId:
+                type: integer
+                nullable: true
+              memberName:
+                type: string
+                nullable: true
+              amount:
+                type: number
+              currency:
+                type: string
+              mobileNumber:
+                type: string
+              network:
+                type: string
+              status:
+                type: string
+              reference:
+                type: string
+                nullable: true
+              note:
+                type: string
+                nullable: true
+              createdAt:
+                type: string
+                format: date-time
+            required: [id, amount, currency, mobileNumber, network, status, createdAt]
+
+    AdminStats:
+      type: object
+      properties:
+        totalOrders:
+          type: integer
+        totalRevenue:
+          type: number
+        completedOrders:
+          type: integer
+        totalWithdrawals:
+          type: integer
+        totalWithdrawn:
+          type: number
+        totalMembers:
+          type: integer
+        adminMembers:
+          type: integer
+        totalProjects:
+          type: integer
+        activeProjects:
+          type: integer
+        totalTasks:
+          type: integer
+        completedTasks:
+          type: integer
+      required: [totalOrders, totalRevenue, completedOrders, totalWithdrawals, totalWithdrawn, totalMembers, adminMembers, totalProjects, activeProjects, totalTasks, completedTasks]
 
     EarningsSummary:
       type: object

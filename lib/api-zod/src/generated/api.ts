@@ -245,6 +245,7 @@ export const ListMembersResponseItem = zod.object({
   email: zod.string(),
   role: zod.string(),
   avatarUrl: zod.string().nullish(),
+  isAdmin: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 export const ListMembersResponse = zod.array(ListMembersResponseItem);
@@ -271,6 +272,7 @@ export const UpdateMemberBody = zod.object({
   email: zod.string().optional(),
   role: zod.string().optional(),
   avatarUrl: zod.string().nullish(),
+  isAdmin: zod.boolean().optional(),
 });
 
 export const UpdateMemberResponse = zod.object({
@@ -279,6 +281,7 @@ export const UpdateMemberResponse = zod.object({
   email: zod.string(),
   role: zod.string(),
   avatarUrl: zod.string().nullish(),
+  isAdmin: zod.boolean(),
   createdAt: zod.coerce.date(),
 });
 
@@ -314,6 +317,168 @@ export const GetDashboardSummaryResponse = zod.object({
       count: zod.number(),
     }),
   ),
+});
+
+/**
+ * @summary List notifications for a member
+ */
+export const ListNotificationsQueryParams = zod.object({
+  memberId: zod.coerce.number(),
+  unreadOnly: zod.coerce.boolean().optional(),
+});
+
+export const ListNotificationsResponseItem = zod.object({
+  id: zod.number(),
+  memberId: zod.number(),
+  title: zod.string(),
+  body: zod.string(),
+  type: zod.string(),
+  isRead: zod.boolean(),
+  relatedProjectId: zod.number().nullish(),
+  relatedTaskId: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListNotificationsResponse = zod.array(
+  ListNotificationsResponseItem,
+);
+
+/**
+ * @summary Mark a single notification as read
+ */
+export const MarkNotificationReadParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const MarkNotificationReadResponse = zod.object({
+  id: zod.number(),
+  memberId: zod.number(),
+  title: zod.string(),
+  body: zod.string(),
+  type: zod.string(),
+  isRead: zod.boolean(),
+  relatedProjectId: zod.number().nullish(),
+  relatedTaskId: zod.number().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Mark all notifications as read for a member
+ */
+export const MarkAllNotificationsReadBody = zod.object({
+  memberId: zod.number(),
+});
+
+export const MarkAllNotificationsReadResponse = zod.object({
+  updated: zod.number(),
+});
+
+/**
+ * @summary Get subscribers for a project
+ */
+export const GetProjectSubscribersParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProjectSubscribersResponseItem = zod.number();
+export const GetProjectSubscribersResponse = zod.array(
+  GetProjectSubscribersResponseItem,
+);
+
+/**
+ * @summary Subscribe a member to a project
+ */
+export const SubscribeToProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SubscribeToProjectBody = zod.object({
+  memberId: zod.number(),
+});
+
+/**
+ * @summary Unsubscribe a member from a project
+ */
+export const UnsubscribeFromProjectParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UnsubscribeFromProjectBody = zod.object({
+  memberId: zod.number(),
+});
+
+export const UnsubscribeFromProjectResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Get all orders and withdrawals (admin only)
+ */
+export const getAdminTransactionsQueryTypeDefault = `all`;
+export const getAdminTransactionsQueryLimitDefault = 50;
+
+export const GetAdminTransactionsQueryParams = zod.object({
+  type: zod
+    .enum(["orders", "withdrawals", "all"])
+    .default(getAdminTransactionsQueryTypeDefault),
+  limit: zod.coerce.number().default(getAdminTransactionsQueryLimitDefault),
+});
+
+export const GetAdminTransactionsResponse = zod.object({
+  orders: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        productId: zod.number(),
+        productName: zod.string(),
+        memberId: zod.number().nullish(),
+        memberName: zod.string().nullish(),
+        quantity: zod.number(),
+        totalAmount: zod.number(),
+        currency: zod.string(),
+        paymentMethod: zod.string(),
+        paymentStatus: zod.string(),
+        buyerName: zod.string(),
+        buyerEmail: zod.string(),
+        buyerPhone: zod.string().nullish(),
+        transactionRef: zod.string().nullish(),
+        createdAt: zod.coerce.date(),
+      }),
+    )
+    .optional(),
+  withdrawals: zod
+    .array(
+      zod.object({
+        id: zod.number(),
+        memberId: zod.number().nullish(),
+        memberName: zod.string().nullish(),
+        amount: zod.number(),
+        currency: zod.string(),
+        mobileNumber: zod.string(),
+        network: zod.string(),
+        status: zod.string(),
+        reference: zod.string().nullish(),
+        note: zod.string().nullish(),
+        createdAt: zod.coerce.date(),
+      }),
+    )
+    .optional(),
+});
+
+/**
+ * @summary Get admin-level system statistics
+ */
+export const GetAdminStatsResponse = zod.object({
+  totalOrders: zod.number(),
+  totalRevenue: zod.number(),
+  completedOrders: zod.number(),
+  totalWithdrawals: zod.number(),
+  totalWithdrawn: zod.number(),
+  totalMembers: zod.number(),
+  adminMembers: zod.number(),
+  totalProjects: zod.number(),
+  activeProjects: zod.number(),
+  totalTasks: zod.number(),
+  completedTasks: zod.number(),
 });
 
 /**

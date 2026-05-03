@@ -4,9 +4,11 @@ import { useRoute } from "wouter";
 import {
   useGetProject, useGetProjectProgress, useListTasks, useUpdateTask, useCreateTask, useListMembers,
   useGetRecentActivity,
+  useGetProjectSubscribers, useSubscribeToProject, useUnsubscribeFromProject,
   getGetProjectQueryKey, getGetProjectProgressQueryKey, getListTasksQueryKey,
-  getGetRecentActivityQueryKey,
+  getGetRecentActivityQueryKey, getGetProjectSubscribersQueryKey,
 } from "@workspace/api-client-react";
+import { useCurrentUser } from "@/contexts/user-context";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   DndContext, DragEndEvent, DragOverlay, DragStartEvent,
@@ -30,7 +32,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format, formatDistanceToNow } from "date-fns";
 import {
   Plus, List, Columns, Calendar, User, GripVertical, ChevronLeft,
-  Activity, ArrowRight, Tag, UserCheck, Pencil, CheckCircle2, FileText,
+  Activity, ArrowRight, Tag, UserCheck, Pencil, CheckCircle2, FileText, Bell, BellOff,
 } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
@@ -135,6 +137,31 @@ export default function ProjectDetail() {
       refetchInterval: 10000,
     },
   });
+
+  const { currentUser } = useCurrentUser();
+
+  const { data: subscriberIds = [], refetch: refetchSubscribers } = useGetProjectSubscribers(id, {
+    query: { enabled: !!id, queryKey: getGetProjectSubscribersQueryKey(id) },
+  });
+  const subscribeToProject = useSubscribeToProject();
+  const unsubscribeFromProject = useUnsubscribeFromProject();
+
+  const isSubscribed = !!currentUser && subscriberIds.includes(currentUser.id);
+
+  function handleToggleSubscribe() {
+    if (!currentUser) return;
+    if (isSubscribed) {
+      unsubscribeFromProject.mutate(
+        { id, data: { memberId: currentUser.id } },
+        { onSuccess: () => { refetchSubscribers(); toast({ title: "Unsubscribed from project" }); } },
+      );
+    } else {
+      subscribeToProject.mutate(
+        { id, data: { memberId: currentUser.id } },
+        { onSuccess: () => { refetchSubscribers(); toast({ title: "Subscribed to project", description: "You'll receive notifications for this project." }); } },
+      );
+    }
+  }
 
   const updateTask = useUpdateTask();
   const createTask = useCreateTask();
@@ -254,6 +281,16 @@ export default function ProjectDetail() {
               </div>
             </div>
             <div className="flex gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleToggleSubscribe}
+                disabled={!currentUser}
+                className={cn(isSubscribed && "border-primary text-primary")}
+              >
+                {isSubscribed ? <BellOff className="w-4 h-4 mr-1.5" /> : <Bell className="w-4 h-4 mr-1.5" />}
+                {isSubscribed ? "Unsubscribe" : "Subscribe"}
+              </Button>
               <Button
                 variant="outline"
                 size="sm"

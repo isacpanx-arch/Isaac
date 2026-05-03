@@ -119,7 +119,7 @@ router.get("/shop/orders", async (req, res) => {
 });
 
 router.post("/shop/orders", async (req, res) => {
-  const { productId, quantity = 1, paymentMethod, buyerName, buyerEmail, buyerPhone } = req.body;
+  const { productId, quantity = 1, paymentMethod, buyerName, buyerEmail, buyerPhone, memberId } = req.body;
   if (!productId || !paymentMethod || !buyerName || !buyerEmail) {
     res.status(400).json({ error: "productId, paymentMethod, buyerName, buyerEmail are required" });
     return;
@@ -140,6 +140,7 @@ router.post("/shop/orders", async (req, res) => {
       .insert(ordersTable)
       .values({
         productId,
+        memberId: memberId ? Number(memberId) : null,
         quantity,
         totalAmount: String(totalAmount),
         currency: product.currency,

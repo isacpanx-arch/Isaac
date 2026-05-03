@@ -1,4 +1,5 @@
 import { pgTable, serial, text, integer, timestamp, numeric, boolean } from "drizzle-orm/pg-core";
+import { membersTable } from "./members";
 
 export const productsTable = pgTable("products", {
   id: serial("id").primaryKey(),
@@ -20,6 +21,7 @@ export type Product = typeof productsTable.$inferSelect;
 export const ordersTable = pgTable("orders", {
   id: serial("id").primaryKey(),
   productId: integer("product_id").notNull().references(() => productsTable.id),
+  memberId: integer("member_id").references(() => membersTable.id, { onDelete: "set null" }),
   quantity: integer("quantity").notNull().default(1),
   totalAmount: numeric("total_amount", { precision: 12, scale: 2 }).notNull(),
   currency: text("currency").notNull().default("USD"),
@@ -36,6 +38,7 @@ export type Order = typeof ordersTable.$inferSelect;
 
 export const withdrawalsTable = pgTable("withdrawals", {
   id: serial("id").primaryKey(),
+  memberId: integer("member_id").references(() => membersTable.id, { onDelete: "set null" }),
   amount: numeric("amount", { precision: 12, scale: 2 }).notNull(),
   currency: text("currency").notNull().default("USD"),
   mobileNumber: text("mobile_number").notNull(),
