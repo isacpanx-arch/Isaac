@@ -709,9 +709,11 @@ function AboutSection() {
 function SuggestionsSection() {
   const { currentUser } = useCurrentUser();
   const [suggestions, setSuggestions] = useState([
-    "Bundle deals for trending products",
-    "Free delivery on first order",
-    "Weekly flash sales",
+    "Add product filters for price, category, and availability",
+    "Show cart count and quick checkout from every page",
+    "Add customer reviews and ratings to product cards",
+    "Include coupon codes and limited-time offers",
+    "Create saved wishlist and compare features",
   ]);
   const [draft, setDraft] = useState("");
 
