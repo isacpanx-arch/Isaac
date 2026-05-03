@@ -6,11 +6,13 @@ import NotFound from "@/pages/not-found";
 
 import Dashboard from "@/pages/dashboard";
 import Projects from "@/pages/projects";
-// Import placeholders
-const ProjectDetail = () => <div className="p-8 font-bold">Project Detail</div>;
-const Tasks = () => <div className="p-8 font-bold">Tasks</div>;
-const Team = () => <div className="p-8 font-bold">Team</div>;
-const Settings = () => <div className="p-8 font-bold">Settings</div>;
+import ProjectDetail from "@/pages/project-detail";
+import Tasks from "@/pages/tasks";
+import Team from "@/pages/team";
+import Settings from "@/pages/settings";
+import Shop from "@/pages/shop";
+import ShopCheckout from "@/pages/shop-checkout";
+import ShopWithdraw from "@/pages/shop-withdraw";
 
 const queryClient = new QueryClient();
 
@@ -26,6 +28,9 @@ function Router() {
       <Route path="/tasks" component={Tasks} />
       <Route path="/team" component={Team} />
       <Route path="/settings" component={Settings} />
+      <Route path="/shop" component={Shop} />
+      <Route path="/shop/checkout/:productId" component={ShopCheckout} />
+      <Route path="/shop/withdraw" component={ShopWithdraw} />
       <Route component={NotFound} />
     </Switch>
   );

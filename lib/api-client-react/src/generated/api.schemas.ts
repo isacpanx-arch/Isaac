@@ -234,6 +234,170 @@ export interface ActivityItem {
   createdAt: string;
 }
 
+export interface Product {
+  id: number;
+  name: string;
+  description?: string | null;
+  price: number;
+  currency: string;
+  stock: number;
+  imageUrl?: string | null;
+  category?: string | null;
+  isActive: boolean;
+  totalSold: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateProductBody {
+  name: string;
+  description?: string | null;
+  price: number;
+  currency?: string;
+  stock?: number;
+  imageUrl?: string | null;
+  category?: string | null;
+}
+
+export interface UpdateProductBody {
+  name?: string;
+  description?: string | null;
+  price?: number;
+  currency?: string;
+  stock?: number;
+  imageUrl?: string | null;
+  category?: string | null;
+  isActive?: boolean;
+}
+
+export type OrderPaymentMethod =
+  (typeof OrderPaymentMethod)[keyof typeof OrderPaymentMethod];
+
+export const OrderPaymentMethod = {
+  mastercard: "mastercard",
+  visa: "visa",
+  paypal: "paypal",
+  bank_transfer: "bank_transfer",
+  mtn_mobile_money: "mtn_mobile_money",
+  airtel_money: "airtel_money",
+  orange_money: "orange_money",
+} as const;
+
+export type OrderPaymentStatus =
+  (typeof OrderPaymentStatus)[keyof typeof OrderPaymentStatus];
+
+export const OrderPaymentStatus = {
+  pending: "pending",
+  completed: "completed",
+  failed: "failed",
+  refunded: "refunded",
+} as const;
+
+export interface Order {
+  id: number;
+  productId: number;
+  productName: string;
+  quantity: number;
+  totalAmount: number;
+  currency: string;
+  paymentMethod: OrderPaymentMethod;
+  paymentStatus: OrderPaymentStatus;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone?: string | null;
+  transactionRef?: string | null;
+  createdAt: string;
+}
+
+export type CreateOrderBodyPaymentMethod =
+  (typeof CreateOrderBodyPaymentMethod)[keyof typeof CreateOrderBodyPaymentMethod];
+
+export const CreateOrderBodyPaymentMethod = {
+  mastercard: "mastercard",
+  visa: "visa",
+  paypal: "paypal",
+  bank_transfer: "bank_transfer",
+  mtn_mobile_money: "mtn_mobile_money",
+  airtel_money: "airtel_money",
+  orange_money: "orange_money",
+} as const;
+
+export interface CreateOrderBody {
+  productId: number;
+  quantity?: number;
+  paymentMethod: CreateOrderBodyPaymentMethod;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone?: string | null;
+  cardNumber?: string | null;
+  cardExpiry?: string | null;
+  cardCvv?: string | null;
+  bankAccountNumber?: string | null;
+  bankName?: string | null;
+  mobileNumber?: string | null;
+}
+
+export type WithdrawalNetwork =
+  (typeof WithdrawalNetwork)[keyof typeof WithdrawalNetwork];
+
+export const WithdrawalNetwork = {
+  mtn: "mtn",
+  airtel: "airtel",
+  orange: "orange",
+} as const;
+
+export type WithdrawalStatus =
+  (typeof WithdrawalStatus)[keyof typeof WithdrawalStatus];
+
+export const WithdrawalStatus = {
+  pending: "pending",
+  processing: "processing",
+  completed: "completed",
+  failed: "failed",
+} as const;
+
+export interface Withdrawal {
+  id: number;
+  amount: number;
+  currency: string;
+  mobileNumber: string;
+  network: WithdrawalNetwork;
+  status: WithdrawalStatus;
+  reference?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
+export type CreateWithdrawalBodyNetwork =
+  (typeof CreateWithdrawalBodyNetwork)[keyof typeof CreateWithdrawalBodyNetwork];
+
+export const CreateWithdrawalBodyNetwork = {
+  mtn: "mtn",
+  airtel: "airtel",
+  orange: "orange",
+} as const;
+
+export interface CreateWithdrawalBody {
+  amount: number;
+  currency?: string;
+  mobileNumber: string;
+  network: CreateWithdrawalBodyNetwork;
+  note?: string | null;
+}
+
+export interface EarningsSummary {
+  totalRevenue: number;
+  pendingRevenue: number;
+  availableBalance: number;
+  totalWithdrawn: number;
+  totalOrders: number;
+  completedOrders: number;
+  totalProducts: number;
+  activeProducts: number;
+  recentOrders: Order[];
+  recentWithdrawals: Withdrawal[];
+}
+
 export type ListProjectsParams = {
   status?: ListProjectsStatus;
 };
@@ -277,4 +441,9 @@ export const ListTasksPriority = {
 
 export type GetRecentActivityParams = {
   limit?: number;
+};
+
+export type ListProductsParams = {
+  category?: string;
+  isActive?: boolean;
 };

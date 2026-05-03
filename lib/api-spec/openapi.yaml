@@ -18,6 +18,8 @@ tags:
     description: Team member operations
   - name: dashboard
     description: Dashboard and analytics
+  - name: shop
+    description: Shop and marketplace operations
 paths:
   /healthz:
     get:
@@ -373,6 +375,200 @@ paths:
                 items:
                   $ref: "#/components/schemas/Task"
 
+  /shop/products:
+    get:
+      operationId: listProducts
+      tags: [shop]
+      summary: List all products
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: isActive
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [shop]
+      summary: Create a product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /shop/products/{id}:
+    get:
+      operationId: getProduct
+      tags: [shop]
+      summary: Get a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    put:
+      operationId: updateProduct
+      tags: [shop]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductBody"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [shop]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /shop/orders:
+    get:
+      operationId: listOrders
+      tags: [shop]
+      summary: List all orders
+      responses:
+        "200":
+          description: List of orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+    post:
+      operationId: createOrder
+      tags: [shop]
+      summary: Place an order (checkout)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderBody"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /shop/orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [shop]
+      summary: Get an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /shop/withdrawals:
+    get:
+      operationId: listWithdrawals
+      tags: [shop]
+      summary: List all withdrawals
+      responses:
+        "200":
+          description: List of withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Withdrawal"
+    post:
+      operationId: createWithdrawal
+      tags: [shop]
+      summary: Request a withdrawal to Uganda mobile money
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWithdrawalBody"
+      responses:
+        "201":
+          description: Withdrawal requested
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  /shop/earnings:
+    get:
+      operationId: getEarningsSummary
+      tags: [shop]
+      summary: Get earnings and revenue summary
+      responses:
+        "200":
+          description: Earnings summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EarningsSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -690,3 +886,233 @@ components:
           type: string
           format: date-time
       required: [id, taskId, taskTitle, projectId, projectName, action, createdAt]
+
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        price:
+          type: number
+        currency:
+          type: string
+        stock:
+          type: integer
+        imageUrl:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        totalSold:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required: [id, name, price, currency, stock, isActive, totalSold, createdAt, updatedAt]
+
+    CreateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        price:
+          type: number
+        currency:
+          type: string
+          default: USD
+        stock:
+          type: integer
+          default: 0
+        imageUrl:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+      required: [name, price]
+
+    UpdateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        price:
+          type: number
+        currency:
+          type: string
+        stock:
+          type: integer
+        imageUrl:
+          type: string
+          nullable: true
+        category:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        quantity:
+          type: integer
+        totalAmount:
+          type: number
+        currency:
+          type: string
+        paymentMethod:
+          type: string
+          enum: [mastercard, visa, paypal, bank_transfer, mtn_mobile_money, airtel_money, orange_money]
+        paymentStatus:
+          type: string
+          enum: [pending, completed, failed, refunded]
+        buyerName:
+          type: string
+        buyerEmail:
+          type: string
+        buyerPhone:
+          type: string
+          nullable: true
+        transactionRef:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, productId, productName, quantity, totalAmount, currency, paymentMethod, paymentStatus, buyerName, buyerEmail, createdAt]
+
+    CreateOrderBody:
+      type: object
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+          default: 1
+        paymentMethod:
+          type: string
+          enum: [mastercard, visa, paypal, bank_transfer, mtn_mobile_money, airtel_money, orange_money]
+        buyerName:
+          type: string
+        buyerEmail:
+          type: string
+        buyerPhone:
+          type: string
+          nullable: true
+        cardNumber:
+          type: string
+          nullable: true
+        cardExpiry:
+          type: string
+          nullable: true
+        cardCvv:
+          type: string
+          nullable: true
+        bankAccountNumber:
+          type: string
+          nullable: true
+        bankName:
+          type: string
+          nullable: true
+        mobileNumber:
+          type: string
+          nullable: true
+      required: [productId, paymentMethod, buyerName, buyerEmail]
+
+    Withdrawal:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        currency:
+          type: string
+        mobileNumber:
+          type: string
+        network:
+          type: string
+          enum: [mtn, airtel, orange]
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+        reference:
+          type: string
+          nullable: true
+        note:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required: [id, amount, currency, mobileNumber, network, status, createdAt]
+
+    CreateWithdrawalBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+          default: USD
+        mobileNumber:
+          type: string
+        network:
+          type: string
+          enum: [mtn, airtel, orange]
+        note:
+          type: string
+          nullable: true
+      required: [amount, mobileNumber, network]
+
+    EarningsSummary:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        pendingRevenue:
+          type: number
+        availableBalance:
+          type: number
+        totalWithdrawn:
+          type: number
+        totalOrders:
+          type: integer
+        completedOrders:
+          type: integer
+        totalProducts:
+          type: integer
+        activeProducts:
+          type: integer
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        recentWithdrawals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Withdrawal"
+      required: [totalRevenue, pendingRevenue, availableBalance, totalWithdrawn, totalOrders, completedOrders, totalProducts, activeProducts, recentOrders, recentWithdrawals]

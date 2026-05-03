@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, FolderKanban, CheckSquare, Users, Settings, Plus } from "lucide-react";
+import { LayoutDashboard, FolderKanban, CheckSquare, Users, Settings, Plus, ShoppingBag } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface LayoutProps {
@@ -29,6 +29,7 @@ function Sidebar() {
     { name: "Projects", href: "/projects", icon: FolderKanban },
     { name: "Tasks", href: "/tasks", icon: CheckSquare },
     { name: "Team", href: "/team", icon: Users },
+    { name: "Shop", href: "/shop", icon: ShoppingBag },
   ];
 
   const bottomNav = [

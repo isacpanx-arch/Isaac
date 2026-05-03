@@ -361,3 +361,273 @@ export const GetOverdueTasksResponseItem = zod.object({
   updatedAt: zod.coerce.date(),
 });
 export const GetOverdueTasksResponse = zod.array(GetOverdueTasksResponseItem);
+
+/**
+ * @summary List all products
+ */
+export const ListProductsQueryParams = zod.object({
+  category: zod.coerce.string().optional(),
+  isActive: zod.coerce.boolean().optional(),
+});
+
+export const ListProductsResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  currency: zod.string(),
+  stock: zod.number(),
+  imageUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  isActive: zod.boolean(),
+  totalSold: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+export const ListProductsResponse = zod.array(ListProductsResponseItem);
+
+/**
+ * @summary Create a product
+ */
+export const createProductBodyCurrencyDefault = `USD`;
+export const createProductBodyStockDefault = 0;
+
+export const CreateProductBody = zod.object({
+  name: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  currency: zod.string().default(createProductBodyCurrencyDefault),
+  stock: zod.number().default(createProductBodyStockDefault),
+  imageUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+});
+
+/**
+ * @summary Get a product
+ */
+export const GetProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  currency: zod.string(),
+  stock: zod.number(),
+  imageUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  isActive: zod.boolean(),
+  totalSold: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a product
+ */
+export const UpdateProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateProductBody = zod.object({
+  name: zod.string().optional(),
+  description: zod.string().nullish(),
+  price: zod.number().optional(),
+  currency: zod.string().optional(),
+  stock: zod.number().optional(),
+  imageUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  isActive: zod.boolean().optional(),
+});
+
+export const UpdateProductResponse = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  description: zod.string().nullish(),
+  price: zod.number(),
+  currency: zod.string(),
+  stock: zod.number(),
+  imageUrl: zod.string().nullish(),
+  category: zod.string().nullish(),
+  isActive: zod.boolean(),
+  totalSold: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a product
+ */
+export const DeleteProductParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all orders
+ */
+export const ListOrdersResponseItem = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  productName: zod.string(),
+  quantity: zod.number(),
+  totalAmount: zod.number(),
+  currency: zod.string(),
+  paymentMethod: zod.enum([
+    "mastercard",
+    "visa",
+    "paypal",
+    "bank_transfer",
+    "mtn_mobile_money",
+    "airtel_money",
+    "orange_money",
+  ]),
+  paymentStatus: zod.enum(["pending", "completed", "failed", "refunded"]),
+  buyerName: zod.string(),
+  buyerEmail: zod.string(),
+  buyerPhone: zod.string().nullish(),
+  transactionRef: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListOrdersResponse = zod.array(ListOrdersResponseItem);
+
+/**
+ * @summary Place an order (checkout)
+ */
+export const createOrderBodyQuantityDefault = 1;
+
+export const CreateOrderBody = zod.object({
+  productId: zod.number(),
+  quantity: zod.number().default(createOrderBodyQuantityDefault),
+  paymentMethod: zod.enum([
+    "mastercard",
+    "visa",
+    "paypal",
+    "bank_transfer",
+    "mtn_mobile_money",
+    "airtel_money",
+    "orange_money",
+  ]),
+  buyerName: zod.string(),
+  buyerEmail: zod.string(),
+  buyerPhone: zod.string().nullish(),
+  cardNumber: zod.string().nullish(),
+  cardExpiry: zod.string().nullish(),
+  cardCvv: zod.string().nullish(),
+  bankAccountNumber: zod.string().nullish(),
+  bankName: zod.string().nullish(),
+  mobileNumber: zod.string().nullish(),
+});
+
+/**
+ * @summary Get an order
+ */
+export const GetOrderParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetOrderResponse = zod.object({
+  id: zod.number(),
+  productId: zod.number(),
+  productName: zod.string(),
+  quantity: zod.number(),
+  totalAmount: zod.number(),
+  currency: zod.string(),
+  paymentMethod: zod.enum([
+    "mastercard",
+    "visa",
+    "paypal",
+    "bank_transfer",
+    "mtn_mobile_money",
+    "airtel_money",
+    "orange_money",
+  ]),
+  paymentStatus: zod.enum(["pending", "completed", "failed", "refunded"]),
+  buyerName: zod.string(),
+  buyerEmail: zod.string(),
+  buyerPhone: zod.string().nullish(),
+  transactionRef: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary List all withdrawals
+ */
+export const ListWithdrawalsResponseItem = zod.object({
+  id: zod.number(),
+  amount: zod.number(),
+  currency: zod.string(),
+  mobileNumber: zod.string(),
+  network: zod.enum(["mtn", "airtel", "orange"]),
+  status: zod.enum(["pending", "processing", "completed", "failed"]),
+  reference: zod.string().nullish(),
+  note: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+export const ListWithdrawalsResponse = zod.array(ListWithdrawalsResponseItem);
+
+/**
+ * @summary Request a withdrawal to Uganda mobile money
+ */
+export const createWithdrawalBodyCurrencyDefault = `USD`;
+
+export const CreateWithdrawalBody = zod.object({
+  amount: zod.number(),
+  currency: zod.string().default(createWithdrawalBodyCurrencyDefault),
+  mobileNumber: zod.string(),
+  network: zod.enum(["mtn", "airtel", "orange"]),
+  note: zod.string().nullish(),
+});
+
+/**
+ * @summary Get earnings and revenue summary
+ */
+export const GetEarningsSummaryResponse = zod.object({
+  totalRevenue: zod.number(),
+  pendingRevenue: zod.number(),
+  availableBalance: zod.number(),
+  totalWithdrawn: zod.number(),
+  totalOrders: zod.number(),
+  completedOrders: zod.number(),
+  totalProducts: zod.number(),
+  activeProducts: zod.number(),
+  recentOrders: zod.array(
+    zod.object({
+      id: zod.number(),
+      productId: zod.number(),
+      productName: zod.string(),
+      quantity: zod.number(),
+      totalAmount: zod.number(),
+      currency: zod.string(),
+      paymentMethod: zod.enum([
+        "mastercard",
+        "visa",
+        "paypal",
+        "bank_transfer",
+        "mtn_mobile_money",
+        "airtel_money",
+        "orange_money",
+      ]),
+      paymentStatus: zod.enum(["pending", "completed", "failed", "refunded"]),
+      buyerName: zod.string(),
+      buyerEmail: zod.string(),
+      buyerPhone: zod.string().nullish(),
+      transactionRef: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  recentWithdrawals: zod.array(
+    zod.object({
+      id: zod.number(),
+      amount: zod.number(),
+      currency: zod.string(),
+      mobileNumber: zod.string(),
+      network: zod.enum(["mtn", "airtel", "orange"]),
+      status: zod.enum(["pending", "processing", "completed", "failed"]),
+      reference: zod.string().nullish(),
+      note: zod.string().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});

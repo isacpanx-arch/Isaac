@@ -4,6 +4,7 @@ import membersRouter from "./members";
 import projectsRouter from "./projects";
 import tasksRouter from "./tasks";
 import dashboardRouter from "./dashboard";
+import shopRouter from "./shop";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(membersRouter);
 router.use(projectsRouter);
 router.use(tasksRouter);
 router.use(dashboardRouter);
+router.use(shopRouter);
 
 export default router;
